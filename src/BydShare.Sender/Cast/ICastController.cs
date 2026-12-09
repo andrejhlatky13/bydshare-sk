@@ -43,6 +43,9 @@ public interface ICastController
     bool AudioEnabled { get; set; }
     bool ListenOnLaunch { get; set; }
 
+    /// <summary>Mute the phone's own media sound while streaming (the car still gets the audio).</summary>
+    bool MuteLocalAudio { get; set; }
+
     BydShare.Core.QualityPreset Quality { get; set; }
     bool ForceLandscape { get; set; }
     bool KeepAwake { get; set; }

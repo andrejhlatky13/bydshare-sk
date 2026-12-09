@@ -2,7 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/) (0.x: the protocol and settings may change).
 
-## [Unreleased]
+## [0.1.2] - 2026-12-09 (Slovak fork)
+
+Slovak fork of [Ahmadjarad47/bydShare](https://github.com/Ahmadjarad47/bydShare).
+
+### Added
+
+- **Slovak UI** in BydShare Phone, BydShare Screen and the web receiver (left-to-right instead of Arabic right-to-left), with IBM Plex Sans bundled for Slovak diacritics.
+- **Phone app 0.1.2: automatic mute of the phone's media sound while streaming** (setting "Stlmiť zvuk v mobile pri streamovaní", on by default). The car keeps full-level audio, so the sound is no longer heard twice. The mute is released during phone calls and the previous volume is restored after streaming or on the next start if the app was killed while muted.
+
+### Fixed
+
+- **Screen app 0.1.1: crash on launch** (`ArgumentOutOfRangeException "finishAt"`): the waiting-dots pulse animation timeline exceeded 1.0; it is now scaled to fit, and startup errors in the animation or auto-connect are caught.
 
 ## [0.1.0] - 2026-12-08
 

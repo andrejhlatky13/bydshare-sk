@@ -29,21 +29,21 @@ describe('SettingsDialog', () => {
     el = fixture.nativeElement;
   });
 
-  it('is titled الإعدادات and offers the four display modes (auto first)', () => {
-    expect(el.querySelector('h2')?.textContent).toContain('الإعدادات');
+  it('is titled Nastavenia and offers the four display modes (auto first)', () => {
+    expect(el.querySelector('h2')?.textContent).toContain('Nastavenia');
     const labels = Array.from(el.querySelectorAll('mat-button-toggle')).map((t) => t.textContent?.trim());
-    expect(labels).toEqual(['تلقائي', '720p', '1080p', 'الأصلية', 'تلقائي', 'ملاءمة', 'ملء', 'تمدد']);
+    expect(labels).toEqual(['Automaticky', '720p', '1080p', 'Pôvodné', 'Automaticky', 'Prispôsobiť', 'Vyplniť', 'Roztiahnuť']);
   });
 
   it('choosing a display mode saves it', () => {
-    const toggle = Array.from(el.querySelectorAll('mat-button-toggle button')).find((b) => b.textContent?.includes('تمدد')) as HTMLButtonElement;
+    const toggle = Array.from(el.querySelectorAll('mat-button-toggle button')).find((b) => b.textContent?.includes('Roztiahnuť')) as HTMLButtonElement;
     toggle.click();
     expect(settings.displayMode()).toBe('stretch');
   });
 
   it('offers the four resolutions; choosing one saves it and reconnects immediately', () => {
     const labels = Array.from(el.querySelectorAll('mat-button-toggle-group')[0].querySelectorAll('mat-button-toggle')).map((t) => t.textContent?.trim());
-    expect(labels).toEqual(['تلقائي', '720p', '1080p', 'الأصلية']);
+    expect(labels).toEqual(['Automaticky', '720p', '1080p', 'Pôvodné']);
 
     const toggle = Array.from(el.querySelectorAll('mat-button-toggle button')).find((b) => b.textContent?.includes('1080p')) as HTMLButtonElement;
     toggle.click();
@@ -69,13 +69,13 @@ describe('SettingsDialog', () => {
   it('saving the address stores it and reconnects', () => {
     const input = el.querySelector('details input') as HTMLInputElement;
     input.value = ' 192.168.1.50:27184 ';
-    (Array.from(el.querySelectorAll('details button')).find((b) => b.textContent?.includes('حفظ')) as HTMLButtonElement).click();
+    (Array.from(el.querySelectorAll('details button')).find((b) => b.textContent?.includes('Uložiť')) as HTMLButtonElement).click();
     expect(settings.host()).toBe('192.168.1.50:27184');
     expect(session.restart).toHaveBeenCalledOnce();
   });
 
-  it('has a big "تم" button that closes the dialog', () => {
-    const done = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'تم') as HTMLButtonElement;
+  it('has a big "Hotovo" button that closes the dialog', () => {
+    const done = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Hotovo') as HTMLButtonElement;
     expect(done.classList.contains('big')).toBe(true);
     done.click();
     expect(ref.close).toHaveBeenCalled();
@@ -83,7 +83,7 @@ describe('SettingsDialog', () => {
 });
 
 describe('TextDialog', () => {
-  it('sends the typed text when "إرسال" is pressed and nothing when cancelled', async () => {
+  it('sends the typed text when "Odoslať" is pressed and nothing when cancelled', async () => {
     const ref = { close: vi.fn() };
     TestBed.configureTestingModule({ providers: [{ provide: MatDialogRef, useValue: ref }] });
     const fixture = TestBed.createComponent(TextDialog);
@@ -96,10 +96,10 @@ describe('TextDialog', () => {
     box.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     const buttons = Array.from(el.querySelectorAll('button'));
-    buttons.find((b) => b.textContent?.includes('إرسال'))!.click();
+    buttons.find((b) => b.textContent?.includes('Odoslať'))!.click();
     expect(ref.close).toHaveBeenLastCalledWith('مرحبا');
 
-    buttons.find((b) => b.textContent?.includes('إلغاء'))!.click();
+    buttons.find((b) => b.textContent?.includes('Zrušiť'))!.click();
     expect(ref.close).toHaveBeenLastCalledWith(''); // empty result: the page sends nothing
   });
 });

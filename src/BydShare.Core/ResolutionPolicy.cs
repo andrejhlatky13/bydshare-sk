@@ -33,10 +33,10 @@ public static class ResolutionPolicy
 
     public static string Label(ResolutionMode mode) => mode switch
     {
-        ResolutionMode.Auto => "تلقائي",
+        ResolutionMode.Auto => "Automaticky",
         ResolutionMode.P720 => "720p",
         ResolutionMode.P1080 => "1080p",
-        _ => "الأصلية (أعلى جودة)",
+        _ => "Pôvodné (najvyššia kvalita)",
     };
 
     /// <summary>Tolerant conversion from a stored value; unknown values fall back to Auto.</summary>

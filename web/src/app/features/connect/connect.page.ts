@@ -6,7 +6,7 @@ import { SettingsDialog } from '../dialogs/settings.dialog';
 
 /**
  * The waiting screen: one big status line, at most one primary action ("try again", only after a few
- * failures), a three-step hint, and a single "الإعدادات" entry. Connecting itself needs no input.
+ * failures), a three-step hint, and a single "Nastavenia" entry. Connecting itself needs no input.
  */
 @Component({
   selector: 'app-connect-page',
@@ -23,24 +23,24 @@ import { SettingsDialog } from '../dialogs/settings.dialog';
         <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
       }
       @if (status().canRetry) {
-        <button class="btn btn--hero big retry" (click)="session.retryNow()">أعد المحاولة</button>
+        <button class="btn btn--hero big retry" (click)="session.retryNow()">Skúsiť znova</button>
       }
       @if (status().canTakeOver) {
-        <button class="btn btn--hero big takeover" (click)="session.takeOver()">اعرض هنا</button>
+        <button class="btn btn--hero big takeover" (click)="session.takeOver()">Zobraziť tu</button>
       }
       @if (status().tone !== 'error') {
         <ol class="steps">
-          <li><app-icon name="wifi" [size]="26" /><span>فعّل هوتسبوت الجوال</span></li>
-          <li><app-icon name="link" [size]="26" /><span>تتصل الشاشة تلقائياً</span></li>
-          <li><app-icon name="bell" [size]="26" /><span>اضغط الإشعار على الجوال</span></li>
+          <li><app-icon name="wifi" [size]="26" /><span>Zapni hotspot v mobile</span></li>
+          <li><app-icon name="link" [size]="26" /><span>Obrazovka sa pripojí sama</span></li>
+          <li><app-icon name="bell" [size]="26" /><span>Ťukni na upozornenie v mobile</span></li>
         </ol>
       }
     </main>
     <button class="btn btn--ghost big settings" (click)="openSettings()">
-      <app-icon name="settings" [size]="20" /><span>الإعدادات</span>
+      <app-icon name="settings" [size]="20" /><span>Nastavenia</span>
     </button>
-    <a class="lite-link" href="legacy/index.html">النسخة الخفيفة</a>
-    <p class="credit">تطوير: أحمد جراد (Ahmad Jarad)</p>
+    <a class="lite-link" href="legacy/index.html">Ľahká verzia</a>
+    <p class="credit">Vývoj: Ahmad Jarad</p>
   `,
   styleUrl: './connect.page.scss',
 })

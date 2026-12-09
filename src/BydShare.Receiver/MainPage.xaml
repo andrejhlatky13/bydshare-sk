@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:BydShare.Receiver.Controls"
              x:Class="BydShare.Receiver.MainPage"
-             FlowDirection="RightToLeft"
+             FlowDirection="LeftToRight"
              BackgroundColor="Black">
     <Grid x:Name="Root" BackgroundColor="Black" IsClippedToBounds="True">
 
@@ -16,11 +16,11 @@
                     <Image Source="logo" WidthRequest="112" HeightRequest="112" HorizontalOptions="Center" />
                     <Label Text="BydShare Screen" Style="{StaticResource Heading}" FontSize="34"
                            TextColor="{DynamicResource OnHero}" HorizontalTextAlignment="Center" />
-                    <Label x:Name="StatusLabel" Text="بانتظار الجوال…" Style="{StaticResource Heading}" FontSize="26"
+                    <Label x:Name="StatusLabel" Text="Čakám na mobil…" Style="{StaticResource Heading}" FontSize="26"
                            TextColor="{DynamicResource HeroAccent}" HorizontalTextAlignment="Center" />
 
                     <!-- the phone is mirroring to another screen: offer to take over -->
-                    <Button x:Name="TakeoverButton" IsVisible="False" Text="اعرض هنا" Style="{StaticResource PrimaryButton}"
+                    <Button x:Name="TakeoverButton" IsVisible="False" Text="Zobraziť tu" Style="{StaticResource PrimaryButton}"
                             WidthRequest="220" HorizontalOptions="Center" Clicked="OnTakeoverClicked" />
 
                     <!-- subtle connecting indicator -->
@@ -42,29 +42,29 @@
                             <Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
                             <VerticalStackLayout Spacing="8">
                                 <controls:IconView Glyph="wifi" Tint="{DynamicResource HeroAccent}" WidthRequest="26" HeightRequest="26" HorizontalOptions="Center" />
-                                <Label Text="فعّل هوتسبوت الجوال" FontSize="15" TextColor="{DynamicResource OnHero}" HorizontalTextAlignment="Center" />
+                                <Label Text="1. Zapni hotspot v mobile" FontSize="18" TextColor="{DynamicResource OnHero}" HorizontalTextAlignment="Center" />
                             </VerticalStackLayout>
                         </Border>
                         <Border Margin="6" Padding="16,14" BackgroundColor="#1AFFFFFF" StrokeThickness="0" WidthRequest="200">
                             <Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
                             <VerticalStackLayout Spacing="8">
                                 <controls:IconView Glyph="link" Tint="{DynamicResource HeroAccent}" WidthRequest="26" HeightRequest="26" HorizontalOptions="Center" />
-                                <Label Text="تتصل الشاشة تلقائياً" FontSize="15" TextColor="{DynamicResource OnHero}" HorizontalTextAlignment="Center" />
+                                <Label Text="2. Obrazovka sa pripojí sama" FontSize="18" TextColor="{DynamicResource OnHero}" HorizontalTextAlignment="Center" />
                             </VerticalStackLayout>
                         </Border>
                         <Border Margin="6" Padding="16,14" BackgroundColor="#1AFFFFFF" StrokeThickness="0" WidthRequest="200">
                             <Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
                             <VerticalStackLayout Spacing="8">
                                 <controls:IconView Glyph="bell" Tint="{DynamicResource HeroAccent}" WidthRequest="26" HeightRequest="26" HorizontalOptions="Center" />
-                                <Label Text="اضغط الإشعار على الجوال" FontSize="15" TextColor="{DynamicResource OnHero}" HorizontalTextAlignment="Center" />
+                                <Label Text="3. Ťukni na upozornenie v mobile" FontSize="18" TextColor="{DynamicResource OnHero}" HorizontalTextAlignment="Center" />
                             </VerticalStackLayout>
                         </Border>
                     </FlexLayout>
 
-                    <Button Text="الإعدادات" Style="{StaticResource SoftButton}" WidthRequest="200" HorizontalOptions="Center"
+                    <Button Text="Nastavenia" FontSize="20" Style="{StaticResource SoftButton}" WidthRequest="200" HorizontalOptions="Center"
                             Clicked="OnAdvancedClicked" />
 
-                    <Label Text="تطوير: أحمد جراد (Ahmad Jarad) · الإصدار 0.1" HorizontalTextAlignment="Center" FontSize="12"
+                    <Label Text="Vývoj: Ahmad Jarad · Verzia 0.1.1" HorizontalTextAlignment="Center" FontSize="12"
                            TextColor="{DynamicResource OnHero}" Opacity="0.6" />
                 </VerticalStackLayout>
             </ScrollView>
@@ -77,7 +77,7 @@
                 <ScrollView>
                     <VerticalStackLayout Spacing="14">
                         <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="الإعدادات" Style="{StaticResource Heading}" FontSize="22" VerticalOptions="Center" />
+                            <Label Text="Nastavenia" Style="{StaticResource Heading}" FontSize="22" VerticalOptions="Center" />
                             <Border Grid.Column="1" WidthRequest="48" HeightRequest="48" BackgroundColor="{DynamicResource PrimarySoft}" StrokeThickness="0">
                                 <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
                                 <Border.GestureRecognizers>
@@ -87,26 +87,26 @@
                             </Border>
                         </Grid>
 
-                        <Label Text="عنوان الجوال يدوياً (IP أو IP:المنفذ)" Style="{StaticResource Muted}" />
+                        <Label Text="Adresa mobilu ručne (IP alebo IP:port)" Style="{StaticResource Muted}" />
                         <Entry x:Name="HostEntry" Keyboard="Url" FlowDirection="LeftToRight" Placeholder="192.168.43.1"
                                TextColor="{DynamicResource TextMain}" PlaceholderColor="{DynamicResource TextSubtle}" FontFamily="Plex" FontSize="20" />
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                            <Button Text="اتصال" Style="{StaticResource PrimaryButton}" Clicked="OnConnectClicked" />
-                            <Button Grid.Column="1" Text="تلقائي" Style="{StaticResource SoftButton}" Clicked="OnAutoClicked" />
+                            <Button Text="Pripojiť" Style="{StaticResource PrimaryButton}" Clicked="OnConnectClicked" />
+                            <Button Grid.Column="1" Text="Automaticky" Style="{StaticResource SoftButton}" Clicked="OnAutoClicked" />
                         </Grid>
 
-                        <Label Text="الدقة" Style="{StaticResource Muted}" />
+                        <Label Text="Rozlíšenie" Style="{StaticResource Muted}" />
                         <Picker x:Name="ResolutionPicker" TextColor="{DynamicResource TextMain}" FontFamily="Plex" SelectedIndexChanged="OnResolutionChanged" />
 
-                        <Label Text="وضع العرض" Style="{StaticResource Muted}" />
+                        <Label Text="Režim zobrazenia" Style="{StaticResource Muted}" />
                         <Picker x:Name="DisplayModePicker" TextColor="{DynamicResource TextMain}" FontFamily="Plex" SelectedIndexChanged="OnDisplayModeChanged" />
 
                         <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
-                            <Label Text="تشغيل الصوت من الجوال" VerticalOptions="Center" FontSize="16" />
+                            <Label Text="Prehrávať zvuk z mobilu" VerticalOptions="Center" FontSize="16" />
                             <Switch x:Name="AudioSwitch" Grid.Column="1" OnColor="{DynamicResource Primary}" Toggled="OnAudioToggled" />
                         </Grid>
 
-                        <Button Text="السماح بالتشغيل التلقائي عند الإقلاع" Style="{StaticResource SoftButton}" Clicked="OnOverlayPermissionClicked" x:Name="OverlayPermissionButton" />
+                        <Button Text="Povoliť automatické spustenie po štarte auta" Style="{StaticResource SoftButton}" Clicked="OnOverlayPermissionClicked" x:Name="OverlayPermissionButton" />
                     </VerticalStackLayout>
                 </ScrollView>
             </Border>
@@ -138,12 +138,12 @@
             <Border HorizontalOptions="Center" Padding="8" BackgroundColor="#EB054239" StrokeThickness="0">
                 <Border.StrokeShape><RoundRectangle CornerRadius="36" /></Border.StrokeShape>
                 <HorizontalStackLayout Spacing="2" FlowDirection="LeftToRight">
-                    <controls:BarButton Glyph="back" Caption="رجوع" Clicked="OnBackClicked" />
-                    <controls:BarButton Glyph="home" Caption="الرئيسية" Clicked="OnHomeClicked" />
-                    <controls:BarButton Glyph="apps" Caption="التطبيقات" Clicked="OnRecentsClicked" />
-                    <controls:BarButton Glyph="volume-down" Caption="صوت −" Clicked="OnVolumeDownClicked" />
-                    <controls:BarButton Glyph="volume-up" Caption="صوت +" Clicked="OnVolumeUpClicked" />
-                    <controls:BarButton Glyph="keyboard" Caption="كتابة" Clicked="OnKeyboardClicked" />
+                    <controls:BarButton Glyph="back" Caption="Späť" Clicked="OnBackClicked" />
+                    <controls:BarButton Glyph="home" Caption="Domov" Clicked="OnHomeClicked" />
+                    <controls:BarButton Glyph="apps" Caption="Aplikácie" Clicked="OnRecentsClicked" />
+                    <controls:BarButton Glyph="volume-down" Caption="Zvuk −" Clicked="OnVolumeDownClicked" />
+                    <controls:BarButton Glyph="volume-up" Caption="Zvuk +" Clicked="OnVolumeUpClicked" />
+                    <controls:BarButton Glyph="keyboard" Caption="Písať" Clicked="OnKeyboardClicked" />
                 </HorizontalStackLayout>
             </Border>
         </VerticalStackLayout>

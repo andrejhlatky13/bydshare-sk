@@ -283,7 +283,7 @@ internal sealed class StreamServer
             var projection = _gate.Current;
             if (projection == null)
             {
-                CastStatus.Set(CastState.Listening, "الشاشة متصلة — اضغط الإشعار لبدء البث");
+                CastStatus.Set(CastState.Listening, "Auto je pripojené – ťukni na upozornenie pre spustenie zrkadlenia");
                 _onConsentNeeded();
                 projection = await WaitForProjectionAsync(client, sessionCts.Token).ConfigureAwait(false);
                 if (projection == null) return;
@@ -323,7 +323,7 @@ internal sealed class StreamServer
 
     private void PublishIdle()
     {
-        if (_gate.Current != null) CastStatus.Set(CastState.WaitingForClient, "بانتظار اتصال شاشة السيارة…");
-        else CastStatus.Set(CastState.Listening, "جاهز — بانتظار الشاشة (أو اضغط ابدأ البث)");
+        if (_gate.Current != null) CastStatus.Set(CastState.WaitingForClient, "Čakám na pripojenie auta…");
+        else CastStatus.Set(CastState.Listening, "Pripravené – čakám na auto (alebo ťukni Spustiť zrkadlenie)");
     }
 }

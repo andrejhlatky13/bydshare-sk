@@ -15,7 +15,7 @@ public enum CastState
 public static class CastStatus
 {
     public static CastState State { get; private set; } = CastState.Idle;
-    public static string Message { get; private set; } = "متوقف";
+    public static string Message { get; private set; } = "Zastavené";
 
     /// <summary>True while the screen capture consent is active (casting or ready to cast).</summary>
     public static bool IsProjecting => State is CastState.WaitingForClient or CastState.Streaming;

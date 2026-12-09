@@ -103,6 +103,16 @@ public sealed class AndroidCastController : ICastController
         set => AppSettings.AudioEnabled = value;
     }
 
+    public bool MuteLocalAudio
+    {
+        get => AppSettings.MuteLocalAudio;
+        set
+        {
+            AppSettings.MuteLocalAudio = value;
+            LocalAudioMuter.Instance.SettingChanged();
+        }
+    }
+
     public bool ListenOnLaunch
     {
         get => AppSettings.ListenOnLaunch;

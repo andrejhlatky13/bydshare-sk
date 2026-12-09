@@ -348,7 +348,7 @@ describe('app catalog', () => {
   });
 
   it('dialer matches whichever package is installed', () => {
-    expect(resolveApps(['com.samsung.android.dialer'])).toEqual([{ label: 'الهاتف', package: 'com.samsung.android.dialer' }]);
+    expect(resolveApps(['com.samsung.android.dialer'])).toEqual([{ label: 'Telefón', package: 'com.samsung.android.dialer' }]);
   });
 
   it('nothing installed yields an empty list', () => {

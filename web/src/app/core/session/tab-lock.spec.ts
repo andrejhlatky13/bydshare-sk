@@ -80,7 +80,7 @@ describe('TabLock (one active tab per browser)', () => {
     expect(tabs.filter((t) => t.lock.state() === 'other')).toHaveLength(2);
   });
 
-  it('takeOver: the user taps "اعرض هنا" in the quiet tab, it becomes owner and the old owner yields', () => {
+  it('takeOver: the user taps "Zobraziť tu" in the quiet tab, it becomes owner and the old owner yields', () => {
     const a = tab();
     const b = tab();
     a.lock.acquire();

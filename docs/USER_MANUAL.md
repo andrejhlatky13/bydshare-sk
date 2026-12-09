@@ -2,7 +2,7 @@
 
 > **Early release (v0.1.0):** the phone app and the web receivers were tested on a real phone; the native screen app has **not yet been tested on a real car screen**. This manual describes what the apps are designed to do. Feedback and field reports are very welcome via [Issues](https://github.com/Ahmadjarad47/bydShare/issues).
 
-**Arabic (primary):** [دليل المستخدم](USER_MANUAL.ar.md) · **Project home:** [README](../README.md) · **Developer:** Ahmad Jarad ([@Ahmadjarad47](https://github.com/Ahmadjarad47))
+**Arabic (primary):** [دليل المستخدم](USER_MANUAL.ar.md) · **Project home:** [README](../README.en.md) · **Developer:** Ahmad Jarad ([@Ahmadjarad47](https://github.com/Ahmadjarad47))
 
 ## Contents
 
@@ -79,7 +79,7 @@ flowchart TD
    - **`BydShare-Phone.apk`**: for the phone.
    - **`BydShare-Screen.apk`**: for the car screen (not needed if you only use the web version).
 
-> If there are no ready-made files in Releases you can build them yourself (see the [README](../README.md#build-from-source)).
+> If there are no ready-made files in Releases you can build them yourself (see the [README](../README.en.md#build-from-source)).
 
 ### b) Install on the phone
 

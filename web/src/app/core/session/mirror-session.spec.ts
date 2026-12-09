@@ -309,9 +309,9 @@ describe('MirrorSession', () => {
 
     it('follows the link: connecting, then waiting for consent, then streaming', () => {
       session.start();
-      expect(session.status().headline).toBe('جارٍ الاتصال بالجوال…');
+      expect(session.status().headline).toBe('Pripájam sa k mobilu…');
       factory.sockets[0].open();
-      expect(session.status().headline).toBe('بانتظار موافقة الجوال — اضغط الإشعار على الجوال');
+      expect(session.status().headline).toBe('Čakám na súhlas v mobile – ťukni na upozornenie v mobile');
       factory.sockets[0].receivePacket(PacketType.Config, 0, 0, configPayload);
       expect(session.status().tone).toBe('ok');
     });
@@ -319,7 +319,7 @@ describe('MirrorSession', () => {
     it('after the phone goes away it says it is waiting', () => {
       const s = connect();
       s.remoteClose();
-      expect(session.status().headline).toBe('بانتظار الجوال…');
+      expect(session.status().headline).toBe('Čakám na mobil…');
     });
   });
 });

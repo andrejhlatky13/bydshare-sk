@@ -54,13 +54,13 @@ public class ScreenCastService : Service
                 return StartCommandResult.NotSticky;
 
             case ActionListen:
-                StartInForeground(ForegroundService.TypeConnectedDevice, "جاهز لاتصال الشاشة");
+                StartInForeground(ForegroundService.TypeConnectedDevice, "Pripravené na pripojenie auta");
                 EnsureListener();
                 return StartCommandResult.NotSticky;
 
             default:
                 // Android 14+: startForeground (with the mediaProjection type) MUST precede getMediaProjection.
-                StartInForeground(ForegroundService.TypeMediaProjection | ForegroundService.TypeConnectedDevice, "بث الشاشة نشط");
+                StartInForeground(ForegroundService.TypeMediaProjection | ForegroundService.TypeConnectedDevice, "Zrkadlenie obrazovky je aktívne");
                 EnsureListener();
                 try
                 {
@@ -70,7 +70,7 @@ public class ScreenCastService : Service
                 {
                     BydLog.E("Failed to start projection", ex);
                     EndProjection();
-                    CastStatus.Set(CastState.Listening, "تعذّر بدء التقاط الشاشة");
+                    CastStatus.Set(CastState.Listening, "Snímanie obrazovky sa nepodarilo spustiť");
                 }
                 return StartCommandResult.NotSticky;
         }
@@ -92,7 +92,7 @@ public class ScreenCastService : Service
             .SetSmallIcon(Android.Resource.Drawable.IcMediaPlay)
             .SetContentIntent(open)
             .SetOngoing(true)
-            .AddAction(new Notification.Action.Builder(null, "إيقاف", stop).Build())
+            .AddAction(new Notification.Action.Builder(null, "Zastaviť", stop).Build())
             .Build();
 
         StartForeground(NotificationId, notification, type);
@@ -122,7 +122,7 @@ public class ScreenCastService : Service
 
         _nsd = new NsdRegistrar(this);
         _nsd.Register(BydShare.Protocol.ProtocolConstants.DefaultPort);
-        CastStatus.Set(CastState.Listening, "جاهز — بانتظار الشاشة (أو اضغط ابدأ البث)");
+        CastStatus.Set(CastState.Listening, "Pripravené – čakám na auto (alebo ťukni Spustiť zrkadlenie)");
     }
 
     private void BeginProjection()
@@ -151,7 +151,7 @@ public class ScreenCastService : Service
         _idleTimer = new Timer(_ => _main.Post(CheckIdle), null, IdleCheckInterval, IdleCheckInterval);
 
         _gate.Set(new ProjectionContext(_projection, _display));
-        CastStatus.Set(CastState.WaitingForClient, "بانتظار اتصال شاشة السيارة…");
+        CastStatus.Set(CastState.WaitingForClient, "Čakám na pripojenie auta…");
     }
 
     private void OnReceiverConnected()
@@ -178,8 +178,8 @@ public class ScreenCastService : Service
     {
         if (_projection == null) return;
         EndProjection();
-        StartInForeground(ForegroundService.TypeConnectedDevice, "جاهز لاتصال الشاشة");
-        CastStatus.Set(CastState.Listening, "توقف التقاط الشاشة — اضغط ابدأ البث للمتابعة");
+        StartInForeground(ForegroundService.TypeConnectedDevice, "Pripravené na pripojenie auta");
+        CastStatus.Set(CastState.Listening, "Snímanie obrazovky sa zastavilo – pokračuj ťuknutím na Spustiť zrkadlenie");
     }
 
     private void EndProjection()
@@ -214,6 +214,7 @@ public class ScreenCastService : Service
     public override void OnDestroy()
     {
         BydLog.D("Service destroying");
+        LocalAudioMuter.Instance.Release();
         var cts = _cts;
         var serverTask = _serverTask;
         var display = _display;
@@ -243,7 +244,7 @@ public class ScreenCastService : Service
         _screenWatcher = null;
         _wakeLock = null;
 
-        CastStatus.Set(CastState.Idle, "متوقف");
+        CastStatus.Set(CastState.Idle, "Zastavené");
         base.OnDestroy();
 
         _ = Task.Run(() =>

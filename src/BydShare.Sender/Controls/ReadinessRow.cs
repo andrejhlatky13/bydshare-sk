@@ -15,7 +15,7 @@ public sealed class ReadinessRow : Grid
     private readonly Label _detail = new() { FontSize = 12, LineBreakMode = LineBreakMode.WordWrap };
     private readonly Button _fix = new()
     {
-        Text = "إصلاح", HeightRequest = 44, CornerRadius = 12, FontSize = 13, Padding = new Thickness(14, 0),
+        Text = "Opraviť", HeightRequest = 44, CornerRadius = 12, FontSize = 13, Padding = new Thickness(14, 0),
         VerticalOptions = LayoutOptions.Center, FontFamily = "PlexSemi",
     };
 

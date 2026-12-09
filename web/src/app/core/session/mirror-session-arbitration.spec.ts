@@ -68,12 +68,12 @@ describe('MirrorSession: busy, takeover, tabs, visibility', () => {
   });
 
   describe('phone is busy with another screen', () => {
-    it('shows "الجوال يعرض على شاشة أخرى" with a takeover button', () => {
+    it('shows "Mobil sa zobrazuje na inej obrazovke" with a takeover button', () => {
       session.start();
       refuse(last());
       expect(session.busy()).toBe(true);
       const status = session.status();
-      expect(status.headline).toBe('الجوال يعرض على شاشة أخرى');
+      expect(status.headline).toBe('Mobil sa zobrazuje na inej obrazovke');
       expect(status.canTakeOver).toBe(true);
     });
 
@@ -102,7 +102,7 @@ describe('MirrorSession: busy, takeover, tabs, visibility', () => {
       refuse(last());
       vi.advanceTimersByTime(BUSY_RETRY_MS + 1); // the retry socket is now connecting
       expect(session.busy()).toBe(true);
-      expect(session.status().headline).toBe('الجوال يعرض على شاشة أخرى');
+      expect(session.status().headline).toBe('Mobil sa zobrazuje na inej obrazovke');
     });
 
     it('a normal Hello carries no takeover flag', () => {
@@ -138,7 +138,7 @@ describe('MirrorSession: busy, takeover, tabs, visibility', () => {
       last().open(); // the other receiver left; we are waiting for consent now
       vi.advanceTimersByTime(1100);
       expect(session.busy()).toBe(false);
-      expect(session.status().headline).toBe('بانتظار موافقة الجوال — اضغط الإشعار على الجوال');
+      expect(session.status().headline).toBe('Čakám na súhlas v mobile – ťukni na upozornenie v mobile');
     });
 
     it('a Config clears nothing it should not: streaming shows the video regardless', () => {
@@ -174,7 +174,7 @@ describe('MirrorSession: busy, takeover, tabs, visibility', () => {
       expect(session.otherTab()).toBe(false);
     });
 
-    it('a second tab does not connect: it shows "مفتوح في نافذة أخرى" with a takeover button', () => {
+    it('a second tab does not connect: it shows "Otvorené v inom okne" with a takeover button', () => {
       // tab 1 (simulated by a bare lock on the hub, i.e. another page)
       const peer = hub.endpoint();
       peer.onMessage = (m) => {
@@ -185,7 +185,7 @@ describe('MirrorSession: busy, takeover, tabs, visibility', () => {
       expect(factory.sockets).toHaveLength(0);
       expect(session.otherTab()).toBe(true);
       const status = session.status();
-      expect(status.headline).toBe('مفتوح في نافذة أخرى');
+      expect(status.headline).toBe('Otvorené v inom okne');
       expect(status.canTakeOver).toBe(true);
     });
 

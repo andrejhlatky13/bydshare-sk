@@ -22,3 +22,11 @@ web/dist/
 .DS_Store
 Thumbs.db
 *.log
+
+# Local signing material and secrets (never commit)
+pw.txt
+*.pw
+.env
+.env.*
+*.pem
+*.p12

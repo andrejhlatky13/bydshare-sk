@@ -123,7 +123,7 @@ public class MainActivity : MauiAppCompatActivity
         }
         else if (CastStatus.State == CastState.Idle)
         {
-            CastStatus.Set(CastState.Idle, "تم رفض إذن التقاط الشاشة");
+            CastStatus.Set(CastState.Idle, "Snímanie obrazovky nebolo povolené");
         }
     }
 #pragma warning restore CS0672, CA1422

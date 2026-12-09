@@ -1,9 +1,9 @@
 {
   "name": "BydShare",
   "short_name": "BydShare",
-  "description": "عرض شاشة الجوال على شاشة السيارة",
-  "lang": "ar",
-  "dir": "rtl",
+  "description": "Obraz mobilu na obrazovke auta",
+  "lang": "sk",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "fullscreen",

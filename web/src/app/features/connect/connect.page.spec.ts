@@ -33,7 +33,7 @@ describe('ConnectPage', () => {
   describe('connecting', () => {
     it('shows one friendly line, a spinner, and no action', async () => {
       const el = await render({ link: 'connecting' });
-      expect(el.querySelector('.headline')?.textContent).toContain('جارٍ الاتصال بالجوال');
+      expect(el.querySelector('.headline')?.textContent).toContain('Pripájam sa k mobilu');
       expect(el.querySelector('.dots')).not.toBeNull();
       expect(el.querySelector('.retry')).toBeNull();
       expect(el.querySelector('.detail')).toBeNull();
@@ -43,26 +43,26 @@ describe('ConnectPage', () => {
   describe('connected, waiting for the phone to start casting', () => {
     it('tells the user the one thing to do', async () => {
       const el = await render({ link: 'open' });
-      expect(el.querySelector('.headline')?.textContent).toContain('بانتظار موافقة الجوال — اضغط الإشعار على الجوال');
-      expect(el.querySelector('.detail')?.textContent).toContain('التقاط الشاشة');
+      expect(el.querySelector('.headline')?.textContent).toContain('Čakám na súhlas v mobile – ťukni na upozornenie v mobile');
+      expect(el.querySelector('.detail')?.textContent).toContain('snímanie obrazovky');
       expect(el.querySelector('.dots')).not.toBeNull();
       expect(el.querySelector('.retry')).toBeNull();
     });
   });
 
   describe('busy phone / other window', () => {
-    it('busy: shows the message and an "اعرض هنا" button that takes over', async () => {
+    it('busy: shows the message and an "Zobraziť tu" button that takes over', async () => {
       const el = await render({ link: 'waiting', busy: true });
-      expect(el.querySelector('.headline')?.textContent).toContain('الجوال يعرض على شاشة أخرى');
+      expect(el.querySelector('.headline')?.textContent).toContain('Mobil sa zobrazuje na inej obrazovke');
       const button = el.querySelector<HTMLButtonElement>('.takeover')!;
-      expect(button.textContent).toContain('اعرض هنا');
+      expect(button.textContent).toContain('Zobraziť tu');
       button.click();
       expect(session.takeOver).toHaveBeenCalledOnce();
     });
 
     it('other window: shows the message and the same button', async () => {
       const el = await render({ link: 'idle', otherTab: true });
-      expect(el.querySelector('.headline')?.textContent).toContain('مفتوح في نافذة أخرى');
+      expect(el.querySelector('.headline')?.textContent).toContain('Otvorené v inom okne');
       expect(el.querySelector('.takeover')).not.toBeNull();
     });
 
@@ -75,7 +75,7 @@ describe('ConnectPage', () => {
   describe('waiting / error', () => {
     it('first waits quietly, without a retry button', async () => {
       const el = await render({ link: 'waiting', failures: 1 });
-      expect(el.querySelector('.headline')?.textContent).toContain('بانتظار الجوال');
+      expect(el.querySelector('.headline')?.textContent).toContain('Čakám na mobil');
       expect(el.querySelector('.retry')).toBeNull();
     });
 
@@ -84,14 +84,14 @@ describe('ConnectPage', () => {
       expect(el.querySelector('.detail')?.textContent).toContain('BydShare');
       expect(el.querySelector('main')?.getAttribute('data-tone')).toBe('warn');
       const retry = el.querySelector('.retry') as HTMLButtonElement;
-      expect(retry.textContent).toContain('أعد المحاولة');
+      expect(retry.textContent).toContain('Skúsiť znova');
       retry.click();
       expect(session.retryNow).toHaveBeenCalledOnce();
     });
 
     it('an unsupported browser shows an error with no spinner and no retry', async () => {
       const el = await render({ supported: false });
-      expect(el.querySelector('.headline')?.textContent).toContain('لا يدعم');
+      expect(el.querySelector('.headline')?.textContent).toContain('nepodporuje');
       expect(el.querySelector('main')?.getAttribute('data-tone')).toBe('error');
       expect(el.querySelector('.dots')).toBeNull();
       expect(el.querySelector('.retry')).toBeNull();
@@ -109,7 +109,7 @@ describe('ConnectPage', () => {
 
     it('has exactly one settings entry which opens the settings dialog', async () => {
       const el = await render({});
-      const buttons = Array.from(el.querySelectorAll('button')).filter((b) => b.textContent?.includes('الإعدادات'));
+      const buttons = Array.from(el.querySelectorAll('button')).filter((b) => b.textContent?.includes('Nastavenia'));
       expect(buttons.length).toBe(1);
       buttons[0].click();
       expect(dialog.open).toHaveBeenCalledWith(SettingsDialog, expect.anything());
@@ -135,6 +135,6 @@ describe('ConnectPage visual language', () => {
     const steps = fixture.nativeElement.querySelectorAll('.steps li');
     expect(steps.length).toBe(3);
     for (const li of Array.from(steps) as HTMLElement[]) expect(li.querySelector('app-icon svg')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('.credit')?.textContent).toContain('أحمد جراد');
+    expect(fixture.nativeElement.querySelector('.credit')?.textContent).toContain('Ahmad Jarad');
   });
 });

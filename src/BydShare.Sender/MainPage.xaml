@@ -4,7 +4,7 @@
              xmlns:c="clr-namespace:BydShare.Sender.Controls"
              x:Class="BydShare.Sender.MainPage"
              Title="BydShare Phone"
-             FlowDirection="RightToLeft"
+             FlowDirection="LeftToRight"
              SafeAreaEdges="Container"
              BackgroundColor="{DynamicResource Bg}">
     <ScrollView>
@@ -20,7 +20,7 @@
                         <Image Source="logo" WidthRequest="48" HeightRequest="48" VerticalOptions="Center" />
                         <VerticalStackLayout VerticalOptions="Center">
                             <Label Text="BydShare" Style="{StaticResource Heading}" FontSize="22" TextColor="{DynamicResource OnHero}" />
-                            <Label Text="بث شاشة الجوال إلى السيارة" FontSize="13" TextColor="{DynamicResource HeroAccent}" />
+                            <Label Text="Obraz mobilu na obrazovke auta" FontSize="13" TextColor="{DynamicResource HeroAccent}" />
                         </VerticalStackLayout>
                     </HorizontalStackLayout>
 
@@ -38,7 +38,7 @@
                         </VerticalStackLayout>
                     </HorizontalStackLayout>
 
-                    <Button x:Name="ToggleButton" Text="ابدأ البث" Style="{StaticResource PrimaryButton}" Clicked="OnToggleClicked" />
+                    <Button x:Name="ToggleButton" Text="Spustiť zrkadlenie" Style="{StaticResource PrimaryButton}" Clicked="OnToggleClicked" />
                 </VerticalStackLayout>
             </Border>
 
@@ -47,11 +47,11 @@
                 <VerticalStackLayout Spacing="10">
                     <HorizontalStackLayout Spacing="10">
                         <c:IconView Glyph="wifi" Tint="{DynamicResource Primary}" VerticalOptions="Center" />
-                        <Label Text="الاتصال" Style="{StaticResource Heading}" FontSize="16" VerticalOptions="Center" />
+                        <Label Text="Pripojenie" Style="{StaticResource Heading}" FontSize="16" VerticalOptions="Center" />
                     </HorizontalStackLayout>
                     <VerticalStackLayout x:Name="ConnectionRows" Spacing="4" />
-                    <Label Text="افتح العنوان من جهاز متصل على نفس الشبكة." Style="{StaticResource Muted}" />
-                    <Label Text="للحصول على أفضل أداء استخدم https وقبل التحذير مرة واحدة" Style="{StaticResource Muted}" />
+                    <Label Text="Otvor adresu zo zariadenia pripojeného v tej istej sieti." Style="{StaticResource Muted}" />
+                    <Label Text="Pre najlepší výkon použi https a raz prijmi upozornenie na certifikát." Style="{StaticResource Muted}" />
                 </VerticalStackLayout>
             </Border>
 
@@ -60,13 +60,13 @@
                 <VerticalStackLayout Spacing="6">
                     <HorizontalStackLayout Spacing="10">
                         <c:IconView Glyph="check" Tint="{DynamicResource Primary}" VerticalOptions="Center" />
-                        <Label Text="الجاهزية" Style="{StaticResource Heading}" FontSize="16" VerticalOptions="Center" />
+                        <Label Text="Pripravenosť" Style="{StaticResource Heading}" FontSize="16" VerticalOptions="Center" />
                     </HorizontalStackLayout>
                     <VerticalStackLayout x:Name="ReadinessList" Spacing="0" />
                     <Label x:Name="RestrictedHint"
-                           Text="إن كانت الخدمة رمادية أو ظهرت رسالة «إعداد مقيَّد» (تطبيق مثبَّت من ملف APK): افتح معلومات التطبيق ← اضغط ⋮ (أعلى الشاشة) ← «السماح بالإعدادات المقيدة» ← ارجع وفعّل الخدمة."
+                           Text="Ak je služba sivá alebo sa zobrazí „Obmedzené nastavenie“ (aplikácia nainštalovaná z APK): otvor Informácie o aplikácii → ťukni ⋮ (hore) → „Povoliť obmedzené nastavenia“ → vráť sa a zapni službu."
                            Style="{StaticResource Muted}" />
-                    <Button x:Name="AppInfoButton" Text="فتح معلومات التطبيق" Style="{StaticResource SoftButton}" Clicked="OnAppInfoClicked" />
+                    <Button x:Name="AppInfoButton" Text="Otvoriť informácie o aplikácii" Style="{StaticResource SoftButton}" Clicked="OnAppInfoClicked" />
                 </VerticalStackLayout>
             </Border>
 
@@ -78,9 +78,9 @@
                             <TapGestureRecognizer Tapped="OnSettingsToggleTapped" />
                         </Grid.GestureRecognizers>
                         <c:IconView Glyph="settings" Tint="{DynamicResource Primary}" VerticalOptions="Center" />
-                        <Label Grid.Column="1" Text="الإعدادات" Style="{StaticResource Heading}" FontSize="16" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="Nastavenia" Style="{StaticResource Heading}" FontSize="16" VerticalOptions="Center" />
                         <HorizontalStackLayout Grid.Column="2" Spacing="8" VerticalOptions="Center">
-                            <Label x:Name="SettingsToggleText" Text="عرض" Style="{StaticResource Muted}" VerticalOptions="Center" />
+                            <Label x:Name="SettingsToggleText" Text="Zobraziť" Style="{StaticResource Muted}" VerticalOptions="Center" />
                             <Border WidthRequest="32" HeightRequest="32" BackgroundColor="{DynamicResource PrimarySoft}" StrokeThickness="0">
                                 <Border.StrokeShape>
                                     <RoundRectangle CornerRadius="16" />
@@ -93,41 +93,47 @@
 
                     <VerticalStackLayout x:Name="SettingsPanel" Spacing="10" IsVisible="False">
                         <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
-                            <Label Text="الصوت على الشاشة" VerticalOptions="Center" FontSize="15" />
+                            <Label Text="Zvuk na obrazovke auta" VerticalOptions="Center" FontSize="15" />
                             <Switch x:Name="AudioSwitch" Grid.Column="1" OnColor="{DynamicResource Primary}" Toggled="OnAudioToggled" />
                         </Grid>
-                        <Label Text="عند الإيقاف استخدم بلوتوث السيارة للصوت." Style="{StaticResource Muted}" />
+                        <Label Text="Keď je vypnuté, na zvuk použi Bluetooth auta." Style="{StaticResource Muted}" />
+
+                        <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="52">
+                            <Label Text="Stlmiť zvuk v mobile pri streamovaní" VerticalOptions="Center" FontSize="17" />
+                            <Switch x:Name="MuteSwitch" Grid.Column="1" OnColor="{DynamicResource Primary}" Toggled="OnMuteToggled" />
+                        </Grid>
+                        <Label Text="Zvuk pôjde len do auta. Telefonáty fungujú normálne." FontSize="16" Style="{StaticResource Muted}" />
 
                         <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
-                            <Label Text="الاستماع عند فتح التطبيق" VerticalOptions="Center" FontSize="15" />
+                            <Label Text="Čakať na auto po otvorení aplikácie" VerticalOptions="Center" FontSize="15" />
                             <Switch x:Name="ListenSwitch" Grid.Column="1" OnColor="{DynamicResource Primary}" Toggled="OnListenToggled" />
                         </Grid>
-                        <Label Text="يتيح للشاشة الاتصال أولاً ثم يظهر إشعار «اضغط لبدء البث»." Style="{StaticResource Muted}" />
+                        <Label Text="Auto sa môže pripojiť skôr a potom sa zobrazí upozornenie „Auto je pripojené – ťukni pre spustenie zrkadlenia“." Style="{StaticResource Muted}" />
 
                         <BoxView HeightRequest="1" Color="{DynamicResource Border}" />
 
-                        <Label Text="الجودة" Style="{StaticResource Muted}" />
+                        <Label Text="Kvalita" Style="{StaticResource Muted}" />
                         <Picker x:Name="QualityPicker" TextColor="{DynamicResource TextMain}" FontFamily="Plex" SelectedIndexChanged="OnQualityChanged" />
 
                         <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
-                            <Label Text="إجبار الوضع الأفقي" VerticalOptions="Center" FontSize="15" />
+                            <Label Text="Vynútiť režim na šírku" VerticalOptions="Center" FontSize="15" />
                             <Switch x:Name="LandscapeSwitch" Grid.Column="1" OnColor="{DynamicResource Primary}" Toggled="OnLandscapeToggled" />
                         </Grid>
                         <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
-                            <Label Text="إبقاء الهاتف مستيقظاً أثناء البث" VerticalOptions="Center" FontSize="15" />
+                            <Label Text="Nechať mobil zapnutý počas zrkadlenia" VerticalOptions="Center" FontSize="15" />
                             <Switch x:Name="AwakeSwitch" Grid.Column="1" OnColor="{DynamicResource Primary}" Toggled="OnAwakeToggled" />
                         </Grid>
 
-                        <Label Text="إيقاف الالتقاط تلقائياً بعد غياب الشاشة" Style="{StaticResource Muted}" />
+                        <Label Text="Automaticky zastaviť snímanie, keď sa auto odpojí" Style="{StaticResource Muted}" />
                         <Picker x:Name="AutoStopPicker" TextColor="{DynamicResource TextMain}" FontFamily="Plex" SelectedIndexChanged="OnAutoStopChanged" />
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
 
-            <Label Text="١) فعّل الهوتسبوت وصِل شاشة السيارة به.  ٢) افتح تطبيق الشاشة (يتصل تلقائياً).  ٣) اضغط الإشعار «اضغط لبدء البث» ووافق على التقاط الشاشة."
+            <Label Text="1) Zapni hotspot v mobile a pripoj k nemu auto.  2) V aute otvor BYD Share Screen (pripojí sa sám).  3) V mobile ťukni na upozornenie „Auto je pripojené – ťukni pre spustenie zrkadlenia“ a povoľ snímanie obrazovky."
                    Style="{StaticResource Muted}" />
 
-            <Label Text="تطوير: أحمد جراد (Ahmad Jarad) · الإصدار 0.1&#10;github.com/Ahmadjarad47/bydShare"
+            <Label Text="Vývoj: Ahmad Jarad · Verzia 0.1.2&#10;github.com/Ahmadjarad47/bydShare"
                    HorizontalTextAlignment="Center" Margin="0,8,0,4" Style="{StaticResource Muted}" />
         </VerticalStackLayout>
     </ScrollView>

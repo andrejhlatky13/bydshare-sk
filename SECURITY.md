@@ -24,7 +24,7 @@ BydShare is designed for **a private, local link between your own phone and your
 - Screen capture still requires the user's explicit approval on the phone **every session** (an Android requirement), and touch/text injection requires the accessibility service you enabled.
 - **TLS (https / wss, port 27185)** uses a **self-signed certificate generated on the phone** and stored in the app's private storage. It protects against passive eavesdropping, but because it is self-signed the browser cannot verify the phone's identity: you accept a one-time warning. (The certificate's PKCS#12 file uses a fixed built-in password; its protection relies on Android's app-private storage, not on that password.) The native TCP channel and plain HTTP are not encrypted.
 - All traffic stays on the local network; the apps do not contact any server and collect no data.
-- Pairing / authentication and channel encryption are on the [roadmap](README.md#roadmap).
+- Pairing / authentication and channel encryption are on the [roadmap](README.en.md#roadmap).
 
 ## Out of scope
 

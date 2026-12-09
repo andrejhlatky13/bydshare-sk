@@ -59,7 +59,7 @@ describe('describeStatus', () => {
 
   it('connecting: friendly, busy, no hint at first', () => {
     const s = describeStatus(base);
-    expect(s.headline).toBe('جارٍ الاتصال بالجوال…');
+    expect(s.headline).toBe('Pripájam sa k mobilu…');
     expect(s.busy).toBe(true);
     expect(s.detail).toBe('');
     expect(s.canRetry).toBe(false);
@@ -68,14 +68,14 @@ describe('describeStatus', () => {
 
   it('connecting: hints after repeated failures', () => {
     const s = describeStatus({ ...base, failures: HINT_AFTER_FAILURES });
-    expect(s.detail).toContain('هوتسبوت');
+    expect(s.detail).toContain('hotspot');
     expect(s.tone).toBe('warn');
   });
 
   it('open without config: tells the user to tap the phone notification', () => {
     const s = describeStatus({ ...base, link: 'open' });
-    expect(s.headline).toBe('بانتظار موافقة الجوال — اضغط الإشعار على الجوال');
-    expect(s.detail).toContain('التقاط الشاشة');
+    expect(s.headline).toBe('Čakám na súhlas v mobile – ťukni na upozornenie v mobile');
+    expect(s.detail).toContain('snímanie obrazovky');
     expect(s.busy).toBe(true);
   });
 
@@ -85,19 +85,19 @@ describe('describeStatus', () => {
     const hinted = describeStatus({ ...base, link: 'waiting', failures: HINT_AFTER_FAILURES });
     expect(hinted.tone).toBe('warn');
     expect(hinted.detail).toContain('BydShare');
-    expect(describeStatus({ ...base, link: 'waiting', failures: 0 }).headline).toBe('بانتظار الجوال…');
+    expect(describeStatus({ ...base, link: 'waiting', failures: 0 }).headline).toBe('Čakám na mobil…');
   });
 
   it('busy: says the phone shows elsewhere and offers takeover, not retry', () => {
     const s = describeStatus({ ...base, link: 'waiting', failures: 5, busy: true });
-    expect(s.headline).toBe('الجوال يعرض على شاشة أخرى');
+    expect(s.headline).toBe('Mobil sa zobrazuje na inej obrazovke');
     expect(s.canTakeOver).toBe(true);
     expect(s.canRetry).toBe(false);
   });
 
   it('other tab: says it is open in another window and offers takeover', () => {
     const s = describeStatus({ ...base, link: 'idle', otherTab: true });
-    expect(s.headline).toBe('مفتوح في نافذة أخرى');
+    expect(s.headline).toBe('Otvorené v inom okne');
     expect(s.canTakeOver).toBe(true);
   });
 
@@ -120,6 +120,6 @@ describe('describeStatus', () => {
   });
 
   it('idle: preparing', () => {
-    expect(describeStatus({ ...base, link: 'idle' }).headline).toBe('جارٍ التحضير…');
+    expect(describeStatus({ ...base, link: 'idle' }).headline).toBe('Pripravuje sa…');
   });
 });

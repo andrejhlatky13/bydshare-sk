@@ -136,7 +136,7 @@
   // The button cycles auto -> fill -> fit; 'stretch' (distorts) is honoured if chosen in the full version.
   var DISPLAY_MODES = ['auto', 'fill', 'fit'];
   var KNOWN_MODES = ['auto', 'fill', 'fit', 'stretch'];
-  var MODE_LABELS = { auto: 'العرض: تلقائي', fill: 'العرض: ملء', fit: 'العرض: ملائمة', stretch: 'العرض: تمدد' };
+  var MODE_LABELS = { auto: 'Zobrazenie: automaticky', fill: 'Zobrazenie: vyplniť', fit: 'Zobrazenie: prispôsobiť', stretch: 'Zobrazenie: roztiahnuť' };
   var AUTO_MAX_CROP = 0.25;
 
   /** Port of display-mode.ts resolveMode: 'auto' fills when at most 25% would be cropped, otherwise fits. */
@@ -395,15 +395,15 @@
 
   function refreshStatus() {
     if (!hasWS || !hasMSE || !hasMuxer) {
-      showStatus('هذا المتصفح لا يستطيع تشغيل الفيديو',
-        'ثبّت تطبيق الشاشة "BydShare Screen" (ملف APK) على السيارة لعرض الجوال، أو جرّب متصفحاً أحدث.', false);
+      showStatus('Tento prehliadač nedokáže prehrať video',
+        'Nainštaluj do auta aplikáciu BYD Share Screen (súbor APK), alebo skús novší prehliadač.', false);
     } else if (busy) {
-      showStatus('الجوال يعرض على شاشة أخرى', 'اضغط "اعرض هنا" لنقل العرض إلى هذه الشاشة.', true);
+      showStatus('Mobil sa zobrazuje na inej obrazovke', 'Ťukni „Zobraziť tu“, aby sa obraz preniesol sem.', true);
     } else if (!connected) {
-      showStatus(failures > 2 ? 'تعذّر الاتصال بالجوال' : 'جارٍ الاتصال بالجوال…',
-        failures > 2 ? 'تأكد أن الهوتسبوت يعمل وأن التطبيق مفتوح على الجوال.' : '', false);
+      showStatus(failures > 2 ? 'Nepodarilo sa pripojiť k mobilu' : 'Pripájam sa k mobilu…',
+        failures > 2 ? 'Skontroluj, či je v mobile zapnutý hotspot a otvorená aplikácia.' : '', false);
     } else if (!configured) {
-      showStatus('بانتظار الجوال لبدء العرض', 'اضغط الإشعار على الجوال للموافقة على المشاركة.', false);
+      showStatus('Čakám, kým mobil začne zrkadliť', 'Ťukni na upozornenie v mobile a povoľ zdieľanie.', false);
     } else {
       hideStatus();
     }
@@ -608,8 +608,8 @@
   if (!AC) soundBtn.style.display = 'none';
   wire('kSound', function () {
     // Must run inside the tap: browsers only allow audio after a user gesture.
-    if (audioOn) { disableAudio(); setText(soundBtn, 'الصوت: إيقاف'); }
-    else if (enableAudio()) setText(soundBtn, 'الصوت: تشغيل');
+    if (audioOn) { disableAudio(); setText(soundBtn, 'Zvuk: vypnutý'); }
+    else if (enableAudio()) setText(soundBtn, 'Zvuk: zapnutý');
   });
 
   applyMode();

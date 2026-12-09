@@ -49,7 +49,7 @@ public class BootReceiver : BroadcastReceiver
             var pending = PendingIntent.GetActivity(context, 0, launch, PendingIntentFlags.Immutable | PendingIntentFlags.UpdateCurrent);
             var notification = new Notification.Builder(context, ChannelId)
                 .SetContentTitle("BydShare")
-                .SetContentText("BydShare جاهز — اضغط للفتح")
+                .SetContentText("BydShare je pripravený – ťukni pre otvorenie")
                 .SetSmallIcon(Android.Resource.Drawable.IcMediaPlay)
                 .SetContentIntent(pending)
                 .SetFullScreenIntent(pending, true)

@@ -13,11 +13,11 @@ import { SettingsService } from '../../core/settings/settings.service';
     @if (visible()) {
       <aside class="tip" role="note">
         <span class="text">
-          للحصول على أفضل أداء افتح
+          Pre najlepší výkon otvor
           <a [href]="url()" dir="ltr">{{ url() }}</a>
-          وقبل التحذير مرة واحدة
+          a raz prijmi upozornenie
         </span>
-        <button class="btn big" (click)="settings.dismissSecureTip()">إغلاق</button>
+        <button class="btn big" (click)="settings.dismissSecureTip()">Zavrieť</button>
       </aside>
     }
   `,

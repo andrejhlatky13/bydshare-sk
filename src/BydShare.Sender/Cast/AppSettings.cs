@@ -11,6 +11,7 @@ public static class AppSettings
     private const string ForceLandscapeKey = "force_landscape";
     private const string KeepAwakeKey = "keep_awake";
     private const string AutoStopKey = "auto_stop_minutes";
+    private const string MuteLocalAudioKey = "mute_local_audio";
 
     /// <summary>Start the lightweight listener when the app opens so the car can connect first.</summary>
     public static bool ListenOnLaunch
@@ -24,6 +25,13 @@ public static class AppSettings
     {
         get => Preferences.Default.Get(AudioEnabledKey, true);
         set => Preferences.Default.Set(AudioEnabledKey, value);
+    }
+
+    /// <summary>While audio is streamed to the car, silence the phone's own media output (calls are never touched).</summary>
+    public static bool MuteLocalAudio
+    {
+        get => Preferences.Default.Get(MuteLocalAudioKey, true);
+        set => Preferences.Default.Set(MuteLocalAudioKey, value);
     }
 
     public static QualityPreset Quality

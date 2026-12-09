@@ -11,22 +11,22 @@ public partial class MainPage : ContentPage
 {
     private static readonly (string Label, QualityPreset Value)[] Qualities =
     [
-        ("تلقائي", QualityPreset.Auto), ("عالية", QualityPreset.High),
-        ("متوازنة", QualityPreset.Balanced), ("توفير", QualityPreset.Saver),
+        ("Automaticky", QualityPreset.Auto), ("Vysoká", QualityPreset.High),
+        ("Vyvážená", QualityPreset.Balanced), ("Úsporná", QualityPreset.Saver),
     ];
 
     private static readonly (string Label, int Minutes)[] AutoStops =
     [
-        ("بدون", 0), ("5 دقائق", 5), ("10 دقائق", 10), ("30 دقيقة", 30),
+        ("Nikdy", 0), ("5 minút", 5), ("10 minút", 10), ("30 minút", 30),
     ];
 
     private readonly ICastController _cast;
-    private readonly ReadinessRow _touchRow = new("touch", "التحكم باللمس");
-    private readonly ReadinessRow _notificationRow = new("bell", "الإشعارات");
-    private readonly ReadinessRow _overlayRow = new("layers", "الظهور فوق التطبيقات");
-    private readonly ReadinessRow _audioRow = new("volume-up", "إذن الصوت");
-    private readonly ReadinessRow _batteryRow = new("bolt", "عدم إيقاف التطبيق في الخلفية");
-    private readonly ReadinessRow _keepAliveRow = new("layers", "حماية من التنظيف (Xiaomi)");
+    private readonly ReadinessRow _touchRow = new("touch", "Ovládanie dotykom");
+    private readonly ReadinessRow _notificationRow = new("bell", "Upozornenia");
+    private readonly ReadinessRow _overlayRow = new("layers", "Zobrazenie nad inými aplikáciami");
+    private readonly ReadinessRow _audioRow = new("volume-up", "Povolenie zvuku");
+    private readonly ReadinessRow _batteryRow = new("bolt", "Nezastavovať aplikáciu na pozadí");
+    private readonly ReadinessRow _keepAliveRow = new("layers", "Ochrana pred ukončením (Xiaomi)");
     private bool _refreshing;
 
     public MainPage(ICastController cast)
@@ -45,14 +45,28 @@ public partial class MainPage : ContentPage
         _keepAliveRow.FixClicked += (_, _) => _cast.OpenAutostartSettings();
         foreach (var row in new[] { _touchRow, _notificationRow, _overlayRow, _audioRow, _batteryRow, _keepAliveRow }) ReadinessList.Add(row);
 
-        Refresh();
+        try
+        {
+            Refresh();
+        }
+        catch (Exception ex)
+        {
+            BydLog.W($"Initial refresh failed: {ex.Message}");
+        }
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
         _cast.StateChanged += OnStateChanged;
-        Refresh(); // also re-checks permissions after returning from system settings
+        try
+        {
+            Refresh(); // also re-checks permissions after returning from system settings
+        }
+        catch (Exception ex)
+        {
+            BydLog.W($"Refresh on appearing failed: {ex.Message}");
+        }
     }
 
     protected override void OnDisappearing()
@@ -77,10 +91,11 @@ public partial class MainPage : ContentPage
     {
         SettingsPanel.IsVisible = !SettingsPanel.IsVisible;
         SettingsChevron.Glyph = SettingsPanel.IsVisible ? "chevron-up" : "chevron-down";
-        SettingsToggleText.Text = SettingsPanel.IsVisible ? "إخفاء" : "عرض";
+        SettingsToggleText.Text = SettingsPanel.IsVisible ? "Skryť" : "Zobraziť";
     }
 
     private void OnAudioToggled(object? sender, ToggledEventArgs e) { if (!_refreshing) _cast.AudioEnabled = e.Value; }
+    private void OnMuteToggled(object? sender, ToggledEventArgs e) { if (!_refreshing) _cast.MuteLocalAudio = e.Value; }
     private void OnListenToggled(object? sender, ToggledEventArgs e) { if (!_refreshing) _cast.ListenOnLaunch = e.Value; }
     private void OnLandscapeToggled(object? sender, ToggledEventArgs e) { if (!_refreshing) _cast.ForceLandscape = e.Value; }
     private void OnAwakeToggled(object? sender, ToggledEventArgs e) { if (!_refreshing) _cast.KeepAwake = e.Value; }
@@ -108,6 +123,7 @@ public partial class MainPage : ContentPage
 
             AudioSwitch.IsToggled = _cast.AudioEnabled;
             ListenSwitch.IsToggled = _cast.ListenOnLaunch;
+            MuteSwitch.IsToggled = _cast.MuteLocalAudio;
             QualityPicker.SelectedIndex = Array.FindIndex(Qualities, q => q.Value == _cast.Quality);
             AutoStopPicker.SelectedIndex = Array.FindIndex(AutoStops, a => a.Minutes == _cast.AutoStopMinutes);
             LandscapeSwitch.IsToggled = _cast.ForceLandscape;
@@ -126,10 +142,10 @@ public partial class MainPage : ContentPage
         StatusLabel.Text = _cast.StatusMessage;
         StatusHint.Text = state switch
         {
-            CastState.Streaming => "البث يعمل الآن",
-            CastState.WaitingForClient => "بانتظار اتصال شاشة السيارة",
-            CastState.Listening => "افتح تطبيق الشاشة في السيارة",
-            _ => "اضغط «ابدأ البث» للبدء",
+            CastState.Streaming => "Zrkadlenie práve beží",
+            CastState.WaitingForClient => "Čakám na pripojenie auta",
+            CastState.Listening => "V aute otvor BYD Share Screen",
+            _ => "Na spustenie ťukni „Spustiť zrkadlenie“",
         };
         StateIcon.Glyph = state switch
         {
@@ -137,7 +153,7 @@ public partial class MainPage : ContentPage
             CastState.Listening => "wifi",
             _ => "cast",
         };
-        ToggleButton.Text = projecting ? "أوقف البث" : "ابدأ البث";
+        ToggleButton.Text = projecting ? "Zastaviť zrkadlenie" : "Spustiť zrkadlenie";
     }
 
     private void RenderConnection()
@@ -146,14 +162,14 @@ public partial class MainPage : ContentPage
         var addresses = _cast.GetLocalAddresses();
         if (addresses.Count == 0)
         {
-            ConnectionRows.Add(new Label { Text = "لا يوجد اتصال شبكة — فعّل الهوتسبوت", Style = AppResources.Style("Muted") });
+            ConnectionRows.Add(new Label { Text = "Žiadne sieťové pripojenie – zapni hotspot v mobile", Style = AppResources.Style("Muted") });
             return;
         }
 
         var labeled = NetworkLabels.Describe(addresses.Select(NetworkLabels.ParseEntry).OfType<(string, string)>());
         if (labeled.Count == 0)
         {
-            ConnectionRows.Add(new Label { Text = "لا يوجد اتصال شبكة — فعّل الهوتسبوت", Style = AppResources.Style("Muted") });
+            ConnectionRows.Add(new Label { Text = "Žiadne sieťové pripojenie – zapni hotspot v mobile", Style = AppResources.Style("Muted") });
             return;
         }
 
@@ -162,23 +178,23 @@ public partial class MainPage : ContentPage
             var heading = new Label { Text = address.Label, FontFamily = "PlexSemi", FontSize = 14, Margin = new Thickness(0, 8, 0, 0) };
             heading.SetDynamicResource(Label.TextColorProperty, "Primary");
             ConnectionRows.Add(heading);
-            ConnectionRows.Add(CopyRow("عنوان الجوال", $"{address.Ip}:{ProtocolConstants.DefaultPort}"));
-            ConnectionRows.Add(CopyRow("نسخة الويب (https)", $"https://{address.Ip}:{ProtocolConstants.WebSecurePort}"));
-            ConnectionRows.Add(CopyRow("نسخة الويب (http)", $"http://{address.Ip}:{ProtocolConstants.WebPort}"));
+            ConnectionRows.Add(CopyRow("Adresa mobilu", $"{address.Ip}:{ProtocolConstants.DefaultPort}"));
+            ConnectionRows.Add(CopyRow("Webová verzia (https)", $"https://{address.Ip}:{ProtocolConstants.WebSecurePort}"));
+            ConnectionRows.Add(CopyRow("Webová verzia (http)", $"http://{address.Ip}:{ProtocolConstants.WebPort}"));
         }
     }
 
     private void RenderReadiness()
     {
-        _touchRow.SetState(_cast.IsAccessibilityEnabled, "مفعّل — يمكن التحكم من الشاشة", "فعّل خدمة BydShare");
-        _notificationRow.SetState(_cast.NotificationsEnabled, "مفعّلة — يظهر إشعار البدء", "متوقفة — لن يظهر «اضغط لبدء البث»");
-        _overlayRow.SetState(_cast.CanDrawOverlays, "مفعّل", "مطلوب للوضع الأفقي وفتح التطبيقات");
-        _audioRow.SetState(_cast.AudioPermissionGranted, "ممنوح — الصوت على الشاشة جاهز", "اسمح بالتسجيل لنقل الصوت");
+        _touchRow.SetState(_cast.IsAccessibilityEnabled, "Zapnuté – dá sa ovládať z auta", "Zapni službu BydShare");
+        _notificationRow.SetState(_cast.NotificationsEnabled, "Zapnuté – zobrazí sa upozornenie na spustenie", "Vypnuté – nezobrazí sa „Auto je pripojené – ťukni pre spustenie zrkadlenia“");
+        _overlayRow.SetState(_cast.CanDrawOverlays, "Zapnuté", "Potrebné pre režim na šírku a otváranie aplikácií");
+        _audioRow.SetState(_cast.AudioPermissionGranted, "Udelené – zvuk pre auto je pripravený", "Povoľ nahrávanie zvuku, aby sa prenášal do auta");
 
-        _batteryRow.SetState(_cast.IgnoringBatteryOptimizations, "بلا قيود — لن يُوقف النظام التطبيق", "اسمح بالعمل في الخلفية دون قيود البطارية");
+        _batteryRow.SetState(_cast.IgnoringBatteryOptimizations, "Bez obmedzení – systém aplikáciu nezastaví", "Povoľ beh na pozadí bez obmedzenia batérie");
         _keepAliveRow.IsVisible = _cast.NeedsKeepAliveGuide;
         if (_cast.NeedsKeepAliveGuide)
-            _keepAliveRow.SetNeutral("قفل التطبيق بقائمة التطبيقات الأخيرة + التشغيل التلقائي + البطارية: بلا قيود", "فتح");
+            _keepAliveRow.SetNeutral("Zamkni aplikáciu v zozname posledných + automatické spustenie + batéria: bez obmedzení", "Otvoriť");
 
         bool touchOk = _cast.IsAccessibilityEnabled;
         RestrictedHint.IsVisible = !touchOk;

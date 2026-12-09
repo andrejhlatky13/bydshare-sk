@@ -13,9 +13,9 @@ internal sealed class ConsentNotifier(Context context)
     public static void EnsureChannel(Context context)
     {
         var manager = (NotificationManager)context.GetSystemService(Context.NotificationService)!;
-        var channel = new NotificationChannel(ChannelId, "BydShare - اتصال الشاشة", NotificationImportance.High)
+        var channel = new NotificationChannel(ChannelId, "BydShare – pripojenie auta", NotificationImportance.High)
         {
-            Description = "تنبيه عند اتصال شاشة السيارة لبدء البث",
+            Description = "Upozorní, keď sa pripojí auto, aby si spustil zrkadlenie",
         };
         manager.CreateNotificationChannel(channel);
     }
@@ -30,7 +30,7 @@ internal sealed class ConsentNotifier(Context context)
 
         var notification = new Notification.Builder(context, ChannelId)
             .SetContentTitle("BydShare")
-            .SetContentText("الشاشة متصلة — اضغط لبدء البث")
+            .SetContentText("Auto je pripojené – ťukni pre spustenie zrkadlenia")
             .SetSmallIcon(Android.Resource.Drawable.IcMediaPlay)
             .SetContentIntent(pending)
             .SetAutoCancel(true)

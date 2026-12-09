@@ -28,8 +28,8 @@ public class NetworkLabelsTests
     [Fact]
     public void Labels_AreTheArabicTexts()
     {
-        Assert.Equal("هوتسبوت الجوال (للسيارة)", NetworkLabels.LabelFor(InterfaceKind.Hotspot));
-        Assert.Equal("شبكة الواي فاي (لأجهزة على نفس الشبكة)", NetworkLabels.LabelFor(InterfaceKind.Wifi));
+        Assert.Equal("Hotspot mobilu (pre auto)", NetworkLabels.LabelFor(InterfaceKind.Hotspot));
+        Assert.Equal("Wi-Fi sieť (pre zariadenia v tej istej sieti)", NetworkLabels.LabelFor(InterfaceKind.Wifi));
         Assert.Null(NetworkLabels.LabelFor(InterfaceKind.Hidden));
     }
 

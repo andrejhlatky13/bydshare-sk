@@ -111,7 +111,7 @@ export class MirrorSession {
   }
 
   /**
-   * "اعرض هنا": show the phone in this window. If another tab of this browser owns the connection it yields; if the
+   * "Zobraziť tu": show the phone in this window. If another tab of this browser owns the connection it yields; if the
    * phone is busy with another receiver the next Hello carries the takeover flag so the phone switches to us.
    */
   takeOver(): void {

@@ -16,12 +16,12 @@ import { SettingsService } from '../../core/settings/settings.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatDialogModule, MatButtonModule, MatButtonToggleModule, MatSlideToggleModule, MatFormFieldModule, MatInputModule],
   template: `
-    <h2 mat-dialog-title>الإعدادات</h2>
+    <h2 mat-dialog-title>Nastavenia</h2>
     <mat-dialog-content>
       <section>
-        <div class="label">الدقة</div>
+        <div class="label">Rozlíšenie</div>
         <mat-button-toggle-group
-          aria-label="الدقة"
+          aria-label="Rozlíšenie"
           hideSingleSelectionIndicator
           [value]="settings.resolution()"
           (change)="setResolution($event.value)"
@@ -30,13 +30,13 @@ import { SettingsService } from '../../core/settings/settings.service';
             <mat-button-toggle class="big-toggle" [value]="mode.value">{{ mode.label }}</mat-button-toggle>
           }
         </mat-button-toggle-group>
-        <div class="hint">الأصلية = أعلى جودة (تحتاج شبكة وشاشة أسرع). التغيير يُطبَّق فوراً.</div>
+        <div class="hint">Pôvodné = najvyššia kvalita (potrebuje rýchlejšiu sieť a obrazovku). Zmena sa prejaví hneď.</div>
       </section>
 
       <section>
-        <div class="label">وضع العرض</div>
+        <div class="label">Režim zobrazenia</div>
         <mat-button-toggle-group
-          aria-label="وضع العرض"
+          aria-label="Režim zobrazenia"
           hideSingleSelectionIndicator
           [value]="settings.displayMode()"
           (change)="settings.setDisplayMode($event.value)"
@@ -48,25 +48,25 @@ import { SettingsService } from '../../core/settings/settings.service';
       </section>
 
       <section>
-        <mat-slide-toggle [checked]="settings.audio()" (change)="settings.setAudio($event.checked)">الصوت من الجوال</mat-slide-toggle>
+        <mat-slide-toggle [checked]="settings.audio()" (change)="settings.setAudio($event.checked)">Zvuk z mobilu</mat-slide-toggle>
       </section>
 
       <section>
-        <mat-slide-toggle [checked]="settings.showStats()" (change)="settings.setShowStats($event.checked)">إحصاءات الجلسة</mat-slide-toggle>
+        <mat-slide-toggle [checked]="settings.showStats()" (change)="settings.setShowStats($event.checked)">Štatistika pripojenia</mat-slide-toggle>
       </section>
 
       <details class="advanced">
-        <summary>خيارات متقدمة</summary>
+        <summary>Rozšírené možnosti</summary>
         <mat-form-field class="full">
-          <mat-label>عنوان الجوال (اختياري)</mat-label>
+          <mat-label>Adresa mobilu (nepovinné)</mat-label>
           <input #host matInput dir="ltr" inputmode="url" placeholder="192.168.43.1:27184" [value]="settings.host()" />
-          <mat-hint>اتركه فارغاً: يتصل بالجهاز الذي فتحت منه هذه الصفحة</mat-hint>
+          <mat-hint>Nechaj prázdne: pripojí sa k zariadeniu, z ktorého si otvoril túto stránku</mat-hint>
         </mat-form-field>
-        <button mat-stroked-button class="big" (click)="applyHost(host.value)">حفظ وإعادة الاتصال</button>
+        <button mat-stroked-button class="big" (click)="applyHost(host.value)">Uložiť a znova pripojiť</button>
       </details>
     </mat-dialog-content>
     <mat-dialog-actions>
-      <button mat-flat-button class="big" mat-dialog-close>تم</button>
+      <button mat-flat-button class="big" mat-dialog-close>Hotovo</button>
     </mat-dialog-actions>
   `,
   styles: `
@@ -83,10 +83,10 @@ export class SettingsDialog {
   private readonly session = inject(MirrorSession);
 
   protected readonly modes: { value: DisplayMode; label: string }[] = [
-    { value: 'auto', label: 'تلقائي' },
-    { value: 'fit', label: 'ملاءمة' },
-    { value: 'fill', label: 'ملء' },
-    { value: 'stretch', label: 'تمدد' },
+    { value: 'auto', label: 'Automaticky' },
+    { value: 'fit', label: 'Prispôsobiť' },
+    { value: 'fill', label: 'Vyplniť' },
+    { value: 'stretch', label: 'Roztiahnuť' },
   ];
 
   protected readonly resolutions = RESOLUTION_MODES.map((value) => ({ value, label: RESOLUTION_LABELS[value] }));

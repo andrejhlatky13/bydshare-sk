@@ -21,8 +21,8 @@ describe('SecureTip', () => {
     expect(el.querySelector('.tip')).not.toBeNull();
     const link = el.querySelector('a')!;
     expect(link.getAttribute('href')).toBe('https://192.168.43.1:27185');
-    expect(el.textContent).toContain('للحصول على أفضل أداء');
-    expect(el.textContent).toContain('وقبل التحذير مرة واحدة');
+    expect(el.textContent).toContain('Pre najlepší výkon');
+    expect(el.textContent).toContain('a raz prijmi upozornenie');
   });
 
   it('stays out of the way on secure pages', () => {

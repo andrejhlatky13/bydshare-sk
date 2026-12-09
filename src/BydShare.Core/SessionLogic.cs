@@ -36,11 +36,11 @@ public static class AppCatalog
 {
     public static readonly IReadOnlyList<AppShortcut> Known =
     [
-        new("خرائط Google", ["com.google.android.apps.maps"]),
+        new("Google Mapy", ["com.google.android.apps.maps"]),
         new("Waze", ["com.waze"]),
-        new("يوتيوب", ["com.google.android.youtube"]),
+        new("YouTube", ["com.google.android.youtube"]),
         new("Spotify", ["com.spotify.music"]),
-        new("الهاتف", ["com.google.android.dialer", "com.android.dialer", "com.samsung.android.dialer", "com.oneplus.dialer"]),
+        new("Telefón", ["com.google.android.dialer", "com.android.dialer", "com.samsung.android.dialer", "com.oneplus.dialer"]),
     ];
 
     public static IEnumerable<string> AllPackages => Known.SelectMany(a => a.Packages);

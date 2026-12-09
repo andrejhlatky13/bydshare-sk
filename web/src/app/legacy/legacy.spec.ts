@@ -83,7 +83,7 @@ describe('fallback wiring', () => {
 
   it('the legacy page links back to the full app with ?full=1', () => {
     expect(LEGACY_HTML).toContain('href="../?full=1"');
-    expect(LEGACY_HTML).toContain('النسخة الكاملة (أداء أقوى)');
+    expect(LEGACY_HTML).toContain('Plná verzia (vyšší výkon)');
     expect(LEGACY_HTML).toContain('27185');
   });
 });

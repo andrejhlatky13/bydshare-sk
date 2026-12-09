@@ -13,7 +13,7 @@
 [![Platform: Android](https://img.shields.io/badge/platform-Android-3DDC84.svg)](https://developer.android.com/)
 ![Status: early release](https://img.shields.io/badge/status-early%20release-orange.svg)
 
-[English](README.md) · [دليل المستخدم](docs/USER_MANUAL.ar.md) · [User manual](docs/USER_MANUAL.md) · [سجل التغييرات](CHANGELOG.md) · [المساهمة](CONTRIBUTING.md)
+[English](README.en.md) · [دليل المستخدم](docs/USER_MANUAL.ar.md) · [User manual](docs/USER_MANUAL.md) · [سجل التغييرات](CHANGELOG.md) · [المساهمة](CONTRIBUTING.md)
 
 </div>
 

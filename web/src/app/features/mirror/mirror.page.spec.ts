@@ -157,7 +157,7 @@ describe('MirrorPage', () => {
       await render();
       el.querySelector('.edge')!.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
       vi.advanceTimersByTime(3000);
-      button('رجوع').click();
+      button('Späť').click();
       vi.advanceTimersByTime(3000);
       fixture.detectChanges();
       expect(chrome().classList.contains('visible')).toBe(true);
@@ -172,11 +172,11 @@ describe('MirrorPage', () => {
 
   describe('buttons', () => {
     it.each([
-      ['رجوع', KeyCode.Back],
-      ['الرئيسية', KeyCode.Home],
-      ['التطبيقات', KeyCode.Recents],
-      ['صوت −', KeyCode.VolumeDown],
-      ['صوت +', KeyCode.VolumeUp],
+      ['Späť', KeyCode.Back],
+      ['Domov', KeyCode.Home],
+      ['Aplikácie', KeyCode.Recents],
+      ['Zvuk −', KeyCode.VolumeDown],
+      ['Zvuk +', KeyCode.VolumeUp],
     ])('%s sends the matching key', async (label, key) => {
       await render();
       button(label).click();
@@ -184,7 +184,7 @@ describe('MirrorPage', () => {
     });
 
     it('lists only the apps the phone reported, and launches the clicked one', async () => {
-      session.apps.set([{ label: 'Waze', package: 'com.waze' }, { label: 'يوتيوب', package: 'com.google.android.youtube' }]);
+      session.apps.set([{ label: 'Waze', package: 'com.waze' }, { label: 'YouTube', package: 'com.google.android.youtube' }]);
       await render();
       expect(el.querySelectorAll('.dock button').length).toBe(2);
       button('Waze').click();
@@ -199,19 +199,19 @@ describe('MirrorPage', () => {
     it('keyboard opens the text dialog and sends the typed text; cancelling sends nothing', async () => {
       dialog.open.mockReturnValueOnce({ afterClosed: () => of('مرحبا') });
       await render();
-      button('كتابة').click();
+      button('Písať').click();
       expect(dialog.open).toHaveBeenCalledWith(TextDialog, expect.anything());
       expect(session.sendText).toHaveBeenCalledWith('مرحبا');
 
       dialog.open.mockReturnValueOnce({ afterClosed: () => of(undefined) });
-      button('كتابة').click();
+      button('Písať').click();
       expect(session.sendText).toHaveBeenCalledOnce();
     });
 
     it('settings opens the settings dialog', async () => {
       dialog.open.mockReturnValue({ afterClosed: () => of(undefined) });
       await render();
-      button('الإعدادات').click();
+      button('Nastavenia').click();
       expect(dialog.open).toHaveBeenCalledWith(SettingsDialog, expect.anything());
     });
 
@@ -219,7 +219,7 @@ describe('MirrorPage', () => {
       const request = vi.fn(async () => undefined);
       Object.defineProperty(document.documentElement, 'requestFullscreen', { value: request, configurable: true });
       await render();
-      button('شاشة كاملة').click();
+      button('Celá obrazovka').click();
       expect(request).toHaveBeenCalledOnce();
     });
   });
@@ -227,21 +227,21 @@ describe('MirrorPage', () => {
   describe('audio', () => {
     it('shows one clear prompt only when the phone sends audio and playback is blocked', async () => {
       await render();
-      expect(button('تشغيل الصوت')).toBeUndefined();
+      expect(button('Zapnúť zvuk')).toBeUndefined();
 
       session.audioAvailable.set(true);
       fixture.detectChanges();
-      expect(button('تشغيل الصوت')).toBeDefined();
+      expect(button('Zapnúť zvuk')).toBeDefined();
 
       audio.enabled.set(true);
       fixture.detectChanges();
-      expect(button('تشغيل الصوت')).toBeUndefined();
+      expect(button('Zapnúť zvuk')).toBeUndefined();
     });
 
     it('clicking the prompt enables audio', async () => {
       session.audioAvailable.set(true);
       await render();
-      button('تشغيل الصوت').click();
+      button('Zapnúť zvuk').click();
       expect(audio.enable).toHaveBeenCalled();
     });
 
@@ -249,7 +249,7 @@ describe('MirrorPage', () => {
       settings.setAudio(false);
       session.audioAvailable.set(true);
       await render();
-      expect(button('تشغيل الصوت')).toBeUndefined();
+      expect(button('Zapnúť zvuk')).toBeUndefined();
     });
 
     it('the first touch anywhere also unlocks audio (browser autoplay rules)', async () => {

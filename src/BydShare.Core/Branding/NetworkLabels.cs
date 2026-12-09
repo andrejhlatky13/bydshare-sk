@@ -15,8 +15,8 @@ public sealed record LabeledAddress(InterfaceKind Kind, string Label, string Ip)
 /// <summary>Classifies Android network interface names so the phone page can explain which address is for what.</summary>
 public static class NetworkLabels
 {
-    public const string HotspotLabel = "هوتسبوت الجوال (للسيارة)";
-    public const string WifiLabel = "شبكة الواي فاي (لأجهزة على نفس الشبكة)";
+    public const string HotspotLabel = "Hotspot mobilu (pre auto)";
+    public const string WifiLabel = "Wi-Fi sieť (pre zariadenia v tej istej sieti)";
 
     public static InterfaceKind Classify(string? interfaceName)
     {

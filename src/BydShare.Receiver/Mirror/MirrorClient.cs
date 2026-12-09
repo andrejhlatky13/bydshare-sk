@@ -69,7 +69,7 @@ public sealed class MirrorClient : IDisposable
     {
         Volatile.Write(ref _takeover, 1);
         _busyShown = false;
-        SetState(ConnectionState.Connecting, "جارٍ الاتصال بالجوال…");
+        SetState(ConnectionState.Connecting, "Pripájam sa k mobilu…");
         WakeUp();
     }
 
@@ -94,12 +94,12 @@ public sealed class MirrorClient : IDisposable
             _busySeen = false;
             try
             {
-                if (!_busyShown) SetState(ConnectionState.Connecting, "جارٍ البحث عن الجوال…");
+                if (!_busyShown) SetState(ConnectionState.Connecting, "Hľadám mobil…");
                 var targets = await provider.GetTargetsAsync(attempt, ct).ConfigureAwait(false);
                 foreach (var target in targets)
                 {
                     ct.ThrowIfCancellationRequested();
-                    if (!_busyShown) SetState(ConnectionState.Connecting, $"جارٍ الاتصال بـ {target}…");
+                    if (!_busyShown) SetState(ConnectionState.Connecting, $"Pripájam sa k {target}…");
                     streamed = await TryConnectAsync(target, ct).ConfigureAwait(false);
                     if (streamed) { provider.OnConnected(target); break; }
                     if (_busySeen) break; // the phone answered: no point trying other addresses
@@ -122,10 +122,10 @@ public sealed class MirrorClient : IDisposable
                 if (!await WaitBeforeRetryAsync(BusyRetry, ct).ConfigureAwait(false)) break;
                 continue;
             }
-            SetState(ConnectionState.Reconnecting, "بانتظار الجوال…");
+            SetState(ConnectionState.Reconnecting, "Čakám na mobil…");
             if (!await WaitBeforeRetryAsync(_backoff.Next(), ct).ConfigureAwait(false)) break;
         }
-        SetState(ConnectionState.Idle, "غير متصل");
+        SetState(ConnectionState.Idle, "Nepripojené");
     }
 
     private async Task<bool> TryConnectAsync(Endpoint target, CancellationToken ct)
@@ -176,7 +176,7 @@ public sealed class MirrorClient : IDisposable
         var hello = new HelloPayload(ProtocolConstants.ProtocolVersion, boxWidth, boxHeight, screen.DensityDpi,
             _codecs, ReceiverSettings.AudioEnabled, Takeover: Interlocked.Exchange(ref _takeover, 0) == 1);
         await writer.WriteAsync(PacketType.Hello, hello.Serialize(), ct).ConfigureAwait(false);
-        if (!_busyShown) SetState(ConnectionState.Connecting, "بانتظار موافقة الجوال — اضغط الإشعار على الجوال");
+        if (!_busyShown) SetState(ConnectionState.Connecting, "Čakám na súhlas v mobile – ťukni na upozornenie v mobile");
 
         using var sessionCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var pingTask = Task.Run(() => PingLoopAsync(writer, sessionCts.Token), CancellationToken.None);
@@ -249,7 +249,7 @@ public sealed class MirrorClient : IDisposable
             case PacketType.Busy:
                 _busySeen = true;
                 _busyShown = true;
-                SetState(ConnectionState.Busy, "الجوال يعرض على شاشة أخرى");
+                SetState(ConnectionState.Busy, "Mobil sa zobrazuje na inej obrazovke");
                 return false;
             case PacketType.Bye:
                 return false;
@@ -286,7 +286,7 @@ public sealed class MirrorClient : IDisposable
         }
         VideoSizeChanged?.Invoke(config.Width, config.Height);
         _busyShown = false;
-        SetState(ConnectionState.Streaming, "متصل");
+        SetState(ConnectionState.Streaming, "Pripojené");
     }
 
     private void OnVideo(Packet packet)

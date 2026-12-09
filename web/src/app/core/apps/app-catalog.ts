@@ -11,11 +11,11 @@ export interface ResolvedApp {
 }
 
 export const KNOWN_APPS: readonly AppShortcut[] = [
-  { label: 'خرائط Google', packages: ['com.google.android.apps.maps'] },
+  { label: 'Google Mapy', packages: ['com.google.android.apps.maps'] },
   { label: 'Waze', packages: ['com.waze'] },
-  { label: 'يوتيوب', packages: ['com.google.android.youtube'] },
+  { label: 'YouTube', packages: ['com.google.android.youtube'] },
   { label: 'Spotify', packages: ['com.spotify.music'] },
-  { label: 'الهاتف', packages: ['com.google.android.dialer', 'com.android.dialer', 'com.samsung.android.dialer', 'com.oneplus.dialer'] },
+  { label: 'Telefón', packages: ['com.google.android.dialer', 'com.android.dialer', 'com.samsung.android.dialer', 'com.oneplus.dialer'] },
 ];
 
 /** The shortcuts whose app is installed on the phone, with the package to launch (catalog order). */

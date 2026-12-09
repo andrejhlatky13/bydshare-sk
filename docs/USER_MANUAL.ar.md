@@ -81,7 +81,7 @@ flowchart TD
    - **`BydShare-Phone.apk`** → للجوال.
    - **`BydShare-Screen.apk`** → لشاشة السيارة (غير مطلوب إن استخدمت نسخة الويب فقط).
 
-> ملاحظة: إن لم تجد ملفات جاهزة في Releases فيمكنك بناؤها بنفسك (انظر [README](../README.md#build-from-source)).
+> ملاحظة: إن لم تجد ملفات جاهزة في Releases فيمكنك بناؤها بنفسك (انظر [README](../README.en.md#build-from-source)).
 
 ### ب) تثبيت التطبيق على الجوال
 

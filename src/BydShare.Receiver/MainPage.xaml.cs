@@ -14,12 +14,12 @@ public partial class MainPage : ContentPage
 
     private static readonly (string Label, DisplayMode Mode)[] DisplayModes =
     [
-        ("ملاءمة (Fit)", DisplayMode.Fit), ("ملء مع قص (Fill)", DisplayMode.Fill), ("تمدد (Stretch)", DisplayMode.Stretch),
+        ("Prispôsobiť (celý obraz)", DisplayMode.Fit), ("Vyplniť (s orezaním)", DisplayMode.Fill), ("Roztiahnuť", DisplayMode.Stretch),
     ];
 
     private readonly MirrorClient _client;
     private ITargetProvider? _provider;
-    private readonly NetworkWatcher _network;
+    private readonly NetworkWatcher? _network;
     private CancellationTokenSource? _runCts;
     private Task _runTask = Task.CompletedTask;
     private CancellationTokenSource? _barCts;
@@ -64,15 +64,25 @@ public partial class MainPage : ContentPage
         };
         UpdateVideoLayout();
 
-        _network = new NetworkWatcher(AppContext);
-        _network.WifiChanged += () => _client.WakeUp();
+        try
+        {
+            _network = new NetworkWatcher(AppContext);
+            _network.WifiChanged += () => _client.WakeUp();
+        }
+        catch (Exception ex)
+        {
+            // Not fatal: without the watcher the client just keeps retrying on its own timer.
+            BydLog.E("Network watcher could not start", ex);
+        }
 
         Loaded += (_, _) =>
         {
-            StartAuto();
+            // Startup must never crash because of a decorative animation or a failed auto-connect kick-off.
+            try { StartAuto(); }
+            catch (Exception ex) { BydLog.E("Auto-connect could not start", ex); }
             StartPulse();
         };
-        Unloaded += (_, _) => _network.Dispose();
+        Unloaded += (_, _) => _network?.Dispose();
     }
 
     // ---- connection modes ----
@@ -98,7 +108,7 @@ public partial class MainPage : ContentPage
         var endpoint = Endpoint.Parse(HostEntry.Text);
         if (endpoint == null)
         {
-            StatusLabel.Text = "أدخل عنوان الجوال أولاً";
+            StatusLabel.Text = "Najprv zadaj adresu mobilu";
             return;
         }
         _ = RestartAsync(new FixedTargetProvider(endpoint.Value));
@@ -219,7 +229,7 @@ public partial class MainPage : ContentPage
     private async void OnKeyboardClicked(object? sender, EventArgs e)
     {
         _barCts?.Cancel(); // keep the bar while the dialog is open
-        var text = await DisplayPromptAsync("إدخال نص", "يُضاف النص إلى الحقل المفعّل على الجوال", "إرسال", "إلغاء");
+        var text = await DisplayPromptAsync("Zadať text", "Text sa vloží do aktívneho poľa v mobile", "Odoslať", "Zrušiť");
         if (!string.IsNullOrEmpty(text)) _client.SendText(text);
         ShowBar();
     }
@@ -257,16 +267,34 @@ public partial class MainPage : ContentPage
     {
         if (_pulsing) return;
         _pulsing = true;
-        var dots = new[] { Dot1, Dot2, Dot3 };
-        var animation = new Animation();
-        for (int i = 0; i < dots.Length; i++)
+        try
         {
-            var dot = dots[i];
-            double start = i * 0.2;
-            animation.Add(start, start + 0.4, new Animation(v => dot.Opacity = v, 0.3, 1, Easing.CubicInOut));
-            animation.Add(start + 0.4, start + 0.8, new Animation(v => dot.Opacity = v, 1, 0.3, Easing.CubicInOut));
+            var dots = new[] { Dot1, Dot2, Dot3 };
+            // Each dot fades in over 0.4 and out over 0.4 of the cycle, staggered by 0.2. With three dots the
+            // last fade-out would end at 0.4 + 0.8 = 1.2, but MAUI's Animation.Add only accepts beginAt/finishAt
+            // within 0..1 (it threw ArgumentOutOfRangeException "finishAt" and crashed the app on launch).
+            // Scale the whole timeline so it fits into 0..1 while keeping the same relative timing.
+            const double stagger = 0.2, fade = 0.4;
+            double total = (dots.Length - 1) * stagger + 2 * fade;
+            double scale = total > 1 ? 1 / total : 1;
+
+            var animation = new Animation();
+            for (int i = 0; i < dots.Length; i++)
+            {
+                var dot = dots[i];
+                double start = i * stagger * scale;
+                double mid = Math.Min(1, (i * stagger + fade) * scale);
+                double end = Math.Min(1, (i * stagger + 2 * fade) * scale);
+                if (mid > start) animation.Add(start, mid, new Animation(v => dot.Opacity = v, 0.3, 1, Easing.CubicInOut));
+                if (end > mid) animation.Add(mid, end, new Animation(v => dot.Opacity = v, 1, 0.3, Easing.CubicInOut));
+            }
+            animation.Commit(this, "pulse", 16, 1400, repeat: () => _pulsing);
         }
-        animation.Commit(this, "pulse", 16, 1400, repeat: () => _pulsing);
+        catch (Exception ex)
+        {
+            _pulsing = false;
+            BydLog.E("Pulse animation failed", ex);
+        }
     }
 
     private void StopPulse()

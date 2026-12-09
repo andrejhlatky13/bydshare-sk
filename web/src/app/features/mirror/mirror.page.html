@@ -35,14 +35,14 @@
 
 @if (showAudioPrompt()) {
   <button class="btn btn--hero big audio-prompt" (click)="enableAudio()">
-    <app-icon name="volume-up" [size]="22" /><span>تشغيل الصوت</span>
+    <app-icon name="volume-up" [size]="22" /><span>Zapnúť zvuk</span>
   </button>
 }
 
 <!-- Touching the bottom edge reveals the controls; they hide again by themselves. -->
 <div class="edge" (pointerdown)="showChrome()" aria-hidden="true"></div>
 
-<nav class="chrome" [class.visible]="chromeVisible()" aria-label="أزرار التحكم">
+<nav class="chrome" [class.visible]="chromeVisible()" aria-label="Ovládacie tlačidlá">
   @if (session.apps().length > 0) {
     <div class="pill dock">
       @for (app of session.apps(); track app.package) {
@@ -51,13 +51,13 @@
     </div>
   }
   <div class="pill">
-    <button class="tool big" (click)="key(KeyCode.Back)"><app-icon name="back" [size]="26" /><span>رجوع</span></button>
-    <button class="tool big" (click)="key(KeyCode.Home)"><app-icon name="home" [size]="26" /><span>الرئيسية</span></button>
-    <button class="tool big" (click)="key(KeyCode.Recents)"><app-icon name="apps" [size]="26" /><span>التطبيقات</span></button>
-    <button class="tool big" (click)="key(KeyCode.VolumeDown)"><app-icon name="volume-down" [size]="26" /><span>صوت −</span></button>
-    <button class="tool big" (click)="key(KeyCode.VolumeUp)"><app-icon name="volume-up" [size]="26" /><span>صوت +</span></button>
-    <button class="tool big" (click)="openKeyboard()"><app-icon name="keyboard" [size]="26" /><span>كتابة</span></button>
-    <button class="tool big" (click)="toggleFullscreen()"><app-icon name="fullscreen" [size]="26" /><span>{{ fullscreen() ? 'خروج من الشاشة الكاملة' : 'شاشة كاملة' }}</span></button>
-    <button class="tool big" (click)="openSettings()"><app-icon name="settings" [size]="26" /><span>الإعدادات</span></button>
+    <button class="tool big" (click)="key(KeyCode.Back)"><app-icon name="back" [size]="26" /><span>Späť</span></button>
+    <button class="tool big" (click)="key(KeyCode.Home)"><app-icon name="home" [size]="26" /><span>Domov</span></button>
+    <button class="tool big" (click)="key(KeyCode.Recents)"><app-icon name="apps" [size]="26" /><span>Aplikácie</span></button>
+    <button class="tool big" (click)="key(KeyCode.VolumeDown)"><app-icon name="volume-down" [size]="26" /><span>Zvuk −</span></button>
+    <button class="tool big" (click)="key(KeyCode.VolumeUp)"><app-icon name="volume-up" [size]="26" /><span>Zvuk +</span></button>
+    <button class="tool big" (click)="openKeyboard()"><app-icon name="keyboard" [size]="26" /><span>Písať</span></button>
+    <button class="tool big" (click)="toggleFullscreen()"><app-icon name="fullscreen" [size]="26" /><span>{{ fullscreen() ? 'Ukončiť celú obrazovku' : 'Celá obrazovka' }}</span></button>
+    <button class="tool big" (click)="openSettings()"><app-icon name="settings" [size]="26" /><span>Nastavenia</span></button>
   </div>
 </nav>

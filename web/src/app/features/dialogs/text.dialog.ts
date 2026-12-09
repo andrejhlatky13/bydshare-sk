@@ -10,17 +10,17 @@ import { MatInputModule } from '@angular/material/input';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule],
   template: `
-    <h2 mat-dialog-title>كتابة نص</h2>
+    <h2 mat-dialog-title>Zadať text</h2>
     <mat-dialog-content>
       <mat-form-field class="full">
-        <mat-label>اكتب هنا</mat-label>
+        <mat-label>Píš sem</mat-label>
         <textarea #box matInput rows="3" cdkFocusInitial></textarea>
-        <mat-hint>يُضاف النص إلى الحقل المفتوح على الجوال</mat-hint>
+        <mat-hint>Text sa vloží do aktívneho poľa v mobile</mat-hint>
       </mat-form-field>
     </mat-dialog-content>
     <mat-dialog-actions>
-      <button mat-button class="big" mat-dialog-close>إلغاء</button>
-      <button mat-flat-button class="big" [mat-dialog-close]="box.value">إرسال</button>
+      <button mat-button class="big" mat-dialog-close>Zrušiť</button>
+      <button mat-flat-button class="big" [mat-dialog-close]="box.value">Odoslať</button>
     </mat-dialog-actions>
   `,
   styles: `.full { width: min(520px, 80vw); }`,

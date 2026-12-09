@@ -31,7 +31,7 @@ public class ResolutionPolicyTests
     public void Labels_AreArabic_AndDistinct()
     {
         var labels = Enum.GetValues<ResolutionMode>().Select(ResolutionPolicy.Label).ToList();
-        Assert.Equal(["تلقائي", "720p", "1080p", "الأصلية (أعلى جودة)"], labels);
+        Assert.Equal(["Automaticky", "720p", "1080p", "Pôvodné (najvyššia kvalita)"], labels);
     }
 
     [Theory]

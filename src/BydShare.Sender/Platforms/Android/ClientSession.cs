@@ -77,6 +77,7 @@ internal sealed class ClientSession
             if (hello.WantsAudio && AppSettings.AudioEnabled)
                 audio = AudioStreamer.TryStart(projection.Projection, writer, sessionCts.Token);
 
+            if (audio != null) LocalAudioMuter.Instance.SetStreaming(true);
             PublishStreaming(pipeline, audio != null);
 
             var activePipeline = pipeline;
@@ -98,6 +99,7 @@ internal sealed class ClientSession
             if (onScreenChanged != null) _screenWatcher.Changed -= onScreenChanged;
             sessionCts.Cancel();
             await reconfigureLock.WaitAsync().ConfigureAwait(false); // let an in-flight reconfigure finish
+            if (audio != null) LocalAudioMuter.Instance.SetStreaming(false);
             audio?.Dispose();
             BydLog.D($"Session ended (dropped frames: {pipeline?.Sender.DroppedFrames ?? 0})");
             pipeline?.Dispose();
@@ -144,7 +146,7 @@ internal sealed class ClientSession
 
     private static void PublishStreaming(VideoPipeline p, bool audio) =>
         CastStatus.Set(CastState.Streaming,
-            $"جارٍ البث {p.Width}x{p.Height} ({(p.Mime == Codecs.Hevc ? "HEVC" : "H.264")}){(audio ? " + صوت" : "")}");
+            $"Zrkadlí sa {p.Width}x{p.Height} ({(p.Mime == Codecs.Hevc ? "HEVC" : "H.264")}){(audio ? " + zvuk" : "")}");
 
     private async Task SendAppListAsync(PacketWriter writer, CancellationToken ct)
     {

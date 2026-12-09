@@ -1,5 +1,5 @@
 /**
- * The "الدقة" setting: turns it into the bounding box announced in Hello (as screen width and height; no protocol
+ * The "Rozlíšenie" setting: turns it into the bounding box announced in Hello (as screen width and height; no protocol
  * change). The phone fits its screen inside the box without ever upscaling, so the box is a maximum.
  * Port of BydShare.Core.ResolutionPolicy: keep the two in sync.
  */
@@ -41,10 +41,10 @@ export function targetBox(mode: ResolutionMode, viewportWidth: number, viewportH
 }
 
 export const RESOLUTION_LABELS: Record<ResolutionMode, string> = {
-  auto: 'تلقائي',
+  auto: 'Automaticky',
   '720p': '720p',
   '1080p': '1080p',
-  native: 'الأصلية',
+  native: 'Pôvodné',
 };
 
 /** Same algorithm as the phone's VideoSizing.Compute (fit inside the box, never upscale, multiples of 16); used by tests. */

@@ -62,7 +62,7 @@ public class CastTileService : TileService
         tile.State = CastStatus.IsProjecting ? TileState.Active : TileState.Inactive;
         tile.Label = "BydShare";
         if (OperatingSystem.IsAndroidVersionAtLeast(29))
-            tile.Subtitle = CastStatus.IsProjecting ? "قيد البث" : "متوقف";
+            tile.Subtitle = CastStatus.IsProjecting ? "Zrkadlí sa" : "Zastavené";
         tile.Icon = Icon.CreateWithResource(this, Android.Resource.Drawable.IcMediaPlay);
         tile.UpdateTile();
     }

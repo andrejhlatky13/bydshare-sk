@@ -12,8 +12,8 @@ public static class MauiProgram
             .UseMauiApp<App>()
             .ConfigureFonts(fonts =>
             {
-                fonts.AddFont("IBMPlexSansArabic_400Regular.ttf", "Plex");
-                fonts.AddFont("IBMPlexSansArabic_600SemiBold.ttf", "PlexSemi");
+                fonts.AddFont("IBMPlexSans-Regular.ttf", "Plex");
+                fonts.AddFont("IBMPlexSans-SemiBold.ttf", "PlexSemi");
             })
             .ConfigureMauiHandlers(handlers => handlers.AddHandler<VideoSurface, VideoSurfaceHandler>());
 
