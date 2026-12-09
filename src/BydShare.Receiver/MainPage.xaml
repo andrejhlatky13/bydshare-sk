@@ -101,6 +101,8 @@
                         <Label Text="Režim zobrazenia" Style="{StaticResource Muted}" />
                         <Picker x:Name="DisplayModePicker" TextColor="{DynamicResource TextMain}" FontFamily="Plex" SelectedIndexChanged="OnDisplayModeChanged" />
 
+                        <Button Text="Synchronizácia zvuku…" Style="{StaticResource SoftButton}" Clicked="OnSyncClicked" />
+
                         <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
                             <Label Text="Prehrávať zvuk z mobilu" VerticalOptions="Center" FontSize="16" />
                             <Switch x:Name="AudioSwitch" Grid.Column="1" OnColor="{DynamicResource Primary}" Toggled="OnAudioToggled" />
@@ -111,6 +113,25 @@
                 </ScrollView>
             </Border>
         </Grid>
+
+        <!-- Lip-sync panel: small, at the top, so the picture stays visible while adjusting -->
+        <Border x:Name="SyncPanel" IsVisible="False" Style="{StaticResource Card}" WidthRequest="620" Margin="0,16,0,0"
+                HorizontalOptions="Center" VerticalOptions="Start" BackgroundColor="#EB054239" FlowDirection="LeftToRight">
+            <VerticalStackLayout Spacing="12">
+                <Label Text="Synchronizácia zvuku" FontSize="24" FontAttributes="Bold" TextColor="White" />
+                <Label x:Name="SyncValueLabel" FontSize="22" TextColor="White" />
+                <Slider x:Name="SyncSlider" Minimum="-500" Maximum="500" ValueChanged="OnSyncSliderChanged"
+                        MinimumTrackColor="{DynamicResource HeroAccent}" ThumbColor="White" />
+                <Label Text="Zvuk a obraz sa zosúlaďujú automaticky. Ak ústa stále nesedia: zvuk ide skôr ako ústa → posuň doprava (+), zvuk mešká → doľava (−)."
+                       FontSize="16" TextColor="#DDFFFFFF" />
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                    <Button Text="− 20 ms" FontSize="20" HeightRequest="60" Style="{StaticResource SoftButton}" Clicked="OnSyncMinusClicked" />
+                    <Button Grid.Column="1" Text="+ 20 ms" FontSize="20" HeightRequest="60" Style="{StaticResource SoftButton}" Clicked="OnSyncPlusClicked" />
+                    <Button Grid.Column="2" Text="Vynulovať" FontSize="20" HeightRequest="60" Style="{StaticResource SoftButton}" Clicked="OnSyncResetClicked" />
+                    <Button Grid.Column="3" Text="Hotovo" FontSize="20" HeightRequest="60" Style="{StaticResource PrimaryButton}" Clicked="OnSyncDoneClicked" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
 
         <!-- Session stats (toggle by tapping the top corner) -->
         <Label x:Name="DebugLabel" IsVisible="False" Margin="110,14,14,0" HorizontalOptions="Start" VerticalOptions="Start"
@@ -144,6 +165,7 @@
                     <controls:BarButton Glyph="volume-down" Caption="Zvuk −" Clicked="OnVolumeDownClicked" />
                     <controls:BarButton Glyph="volume-up" Caption="Zvuk +" Clicked="OnVolumeUpClicked" />
                     <controls:BarButton Glyph="keyboard" Caption="Písať" Clicked="OnKeyboardClicked" />
+                    <controls:BarButton Glyph="settings" Caption="Synchro" Clicked="OnSyncClicked" />
                 </HorizontalStackLayout>
             </Border>
         </VerticalStackLayout>

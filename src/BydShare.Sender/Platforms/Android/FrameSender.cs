@@ -15,7 +15,12 @@ namespace BydShare.Sender.Cast;
 internal sealed class FrameSender : IDisposable
 {
     private const int MaxPending = 2;
+    private const int MaxPendingBehindKey = 8; // frames may queue up behind a big key frame for a moment
     private static readonly long SlowSendTicks = Stopwatch.Frequency / 10; // 100 ms
+    // A key frame is several times larger than a delta frame: on a phone hotspot it can take well over 100 ms to send.
+    // Judging it like a delta frame dropped the frames behind it (and asked for yet another key frame) and made the
+    // bitrate controller cut the quality at every key frame, so the picture slowly sank to the minimum bitrate.
+    private static readonly long SlowKeySendTicks = Stopwatch.Frequency * 2 / 5; // 400 ms
 
     private readonly PacketWriter _writer;
     private readonly Action _requestKeyFrame;
@@ -24,7 +29,9 @@ internal sealed class FrameSender : IDisposable
 
     private int _pending;
     private long _inFlightSince; // Stopwatch ticks, 0 = idle
-    private long _maxSendTicks;  // longest completed send since the last sample
+    private volatile bool _inFlightKey; // the frame being sent is a key frame / codec config
+    private long _lastKeyStart = long.MinValue / 2; // Stopwatch ticks when the last key frame started sending
+    private long _maxSendTicks;  // longest completed delta-frame send since the last sample
     private long _dropped;
     private long _droppedAtLastSample;
     private volatile bool _waitingForKey;
@@ -79,16 +86,25 @@ internal sealed class FrameSender : IDisposable
         _droppedAtLastSample = dropped;
 
         long worst = Interlocked.Exchange(ref _maxSendTicks, 0);
+        int pending = Volatile.Read(ref _pending);
         long since = Volatile.Read(ref _inFlightSince);
-        if (since != 0) worst = Math.Max(worst, Stopwatch.GetTimestamp() - since);
-        return new LinkSample(Volatile.Read(ref _pending), droppedDelta, worst * 1000.0 / Stopwatch.Frequency);
+        if (since != 0)
+        {
+            long inFlight = Stopwatch.GetTimestamp() - since;
+            // A key frame still in flight only counts once it is slow even for a key frame.
+            if (!_inFlightKey || inFlight > SlowKeySendTicks) worst = Math.Max(worst, inFlight);
+            else if (pending <= MaxPendingBehindKey) pending = Math.Min(pending, 1); // short queue behind a key frame is normal
+        }
+        return new LinkSample(pending, droppedDelta, worst * 1000.0 / Stopwatch.Frequency);
     }
 
     private bool IsBehind()
     {
-        if (Volatile.Read(ref _pending) > MaxPending) return true;
+        // Within a short grace after a key frame went out, the frames queued behind it are allowed to drain.
+        bool afterKey = Stopwatch.GetTimestamp() - Volatile.Read(ref _lastKeyStart) < SlowKeySendTicks;
+        if (Volatile.Read(ref _pending) > (afterKey ? MaxPendingBehindKey : MaxPending)) return true;
         long since = Volatile.Read(ref _inFlightSince);
-        return since != 0 && Stopwatch.GetTimestamp() - since > SlowSendTicks;
+        return since != 0 && Stopwatch.GetTimestamp() - since > (_inFlightKey ? SlowKeySendTicks : SlowSendTicks);
     }
 
     private void Push(EncodedFrame frame)
@@ -113,6 +129,9 @@ internal sealed class FrameSender : IDisposable
         await foreach (var frame in _queue.Reader.ReadAllAsync(ct).ConfigureAwait(false))
         {
             long start = Stopwatch.GetTimestamp();
+            bool isKey = frame.IsKeyFrame || frame.IsCodecConfig;
+            _inFlightKey = isKey;
+            if (isKey) Volatile.Write(ref _lastKeyStart, start);
             Volatile.Write(ref _inFlightSince, start);
             try
             {
@@ -124,7 +143,7 @@ internal sealed class FrameSender : IDisposable
                 long took = Stopwatch.GetTimestamp() - start;
                 Volatile.Write(ref _inFlightSince, 0);
                 long seen;
-                while (took > (seen = Interlocked.Read(ref _maxSendTicks)) &&
+                while (!isKey && took > (seen = Interlocked.Read(ref _maxSendTicks)) &&
                        Interlocked.CompareExchange(ref _maxSendTicks, took, seen) != seen) { }
                 ArrayPool<byte>.Shared.Return(frame.Buffer);
                 Interlocked.Decrement(ref _pending);

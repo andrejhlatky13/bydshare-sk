@@ -18,6 +18,7 @@ public static class ProtocolConstants
     public const int AudioSampleRate = 48000;
     public const int AudioChannels = 2;
     public const int AudioChunkMs = 10;
-    public const int AudioBytesPerMs = AudioSampleRate / 1000 * AudioChannels * 2;
+    public const int AudioFrameBytes = AudioChannels * 2;
+    public const int AudioBytesPerMs = AudioSampleRate / 1000 * AudioFrameBytes;
     public const int AudioChunkBytes = AudioBytesPerMs * AudioChunkMs;
 }

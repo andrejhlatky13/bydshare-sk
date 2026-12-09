@@ -22,8 +22,8 @@ Najnovšie APK sú v sekcii **[Releases](https://github.com/andrejhlatky13/bydsh
 
 | Súbor | Kam | Verzia |
 |---|---|---|
-| `BydShare-Phone.apk` | Android mobil | 0.1.2 |
-| `BydShare-Screen.apk` | Obrazovka auta (BYD DiLink) | 0.1.1 |
+| `BydShare-Phone.apk` | Android mobil | 0.1.3 |
+| `BydShare-Screen.apk` | Obrazovka auta (BYD DiLink) | 0.1.2 |
 
 ## Čo to robí
 
@@ -31,6 +31,8 @@ Najnovšie APK sú v sekcii **[Releases](https://github.com/andrejhlatky13/bydsh
 - **Zvuk** z mobilu (hudba, video, streamovaná TV) sa prenáša do auta.
 - **Ovládanie dotykom** z obrazovky auta: ťuknutie, potiahnutie, Späť / Domov / Nedávne, hlasitosť, zadanie textu.
 - **Automatické pripojenie**: aplikácia v aute sa po zapnutí sama pripojí k mobilu.
+- **Ostrejší obraz**: vyšší dátový tok (Automaticky 10–18 Mbit/s, až 24), nová kvalita **Najvyššia** (až 40 Mbit/s), HEVC ak ho podporujú obe strany, rozlíšenie podľa displeja auta.
+- **Zvuk zosúladený s obrazom (lip-sync)**: zvuk aj obraz nesú časové značky z mobilu a auto ich automaticky zosúlaďuje; v aute je navyše ručné doladenie **Synchronizácia zvuku** (−500 až +500 ms, tlačidlo „Synchro“).
 - **Webový prijímač**: ak do auta nejde nainštalovať APK, obraz sa dá otvoriť v prehliadači auta (`https://<IP-mobilu>:27185`).
 
 ### Dve aplikácie

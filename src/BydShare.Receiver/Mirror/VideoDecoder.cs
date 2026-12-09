@@ -5,8 +5,9 @@ using BydShare.Core;
 namespace BydShare.Receiver.Mirror;
 
 /// <summary>
-/// Low-latency hardware decoder rendering straight onto a Surface. Output buffers are released immediately
-/// (render = true), with no clock synchronisation.
+/// Low-latency hardware decoder rendering straight onto a Surface. Each decoded frame is shown at once, unless the
+/// optional <c>schedule</c> callback (A/V sync) returns a later System.nanoTime() at which it should appear; the
+/// frame is then handed to the surface with that timestamp (MediaCodec.releaseOutputBuffer(index, renderTimestampNs)).
 /// </summary>
 internal sealed class VideoDecoder : IDisposable
 {
@@ -27,8 +28,11 @@ internal sealed class VideoDecoder : IDisposable
     /// <summary>Smoothed time from queueing a frame until it is rendered (ms).</summary>
     public double DecodeMs => _decodeMs.Value;
 
-    public VideoDecoder(string mime, int width, int height, Surface surface)
+    private readonly Func<long, long>? _schedule;
+
+    public VideoDecoder(string mime, int width, int height, Surface surface, Func<long, long>? schedule = null)
     {
+        _schedule = schedule;
         var format = MediaFormat.CreateVideoFormat(mime, width, height);
         // Large IDR frames must fit the input buffer or they are dropped forever.
         format.SetInteger(MediaFormat.KeyMaxInputSize, Math.Max(width * height * 3 / 2, 2 * 1024 * 1024));
@@ -115,7 +119,11 @@ internal sealed class VideoDecoder : IDisposable
                 int index = _codec.DequeueOutputBuffer(info, 10_000);
                 if (index < 0) continue;
                 RecordDecodeTime(info.PresentationTimeUs);
-                _codec.ReleaseOutputBuffer(index, true);
+                long renderAtNs = 0;
+                try { renderAtNs = _schedule?.Invoke(info.PresentationTimeUs) ?? 0; }
+                catch (Exception ex) { BydLog.W($"A/V sync schedule failed: {ex.Message}"); }
+                if (renderAtNs > 0) _codec.ReleaseOutputBuffer(index, renderAtNs);
+                else _codec.ReleaseOutputBuffer(index, true);
                 Interlocked.Increment(ref _framesRendered);
             }
         }

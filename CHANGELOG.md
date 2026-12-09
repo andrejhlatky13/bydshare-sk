@@ -2,6 +2,25 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/) (0.x: the protocol and settings may change).
 
+## [0.1.3] - 2026-12-09 (Slovak fork)
+
+Phone app 0.1.3 (versionCode 4), screen app 0.1.2 (versionCode 3). No protocol change: older apps keep working together (lip sync needs both new apps).
+
+### Added
+
+- **Lip sync (A/V synchronisation).** Audio packets now carry the phone's CLOCK_MONOTONIC capture time (from `AudioRecord.getTimestamp`, like scrcpy), the same clock as the video encoder's frame timestamps, plus the phone's own output latency (Bluetooth media is 150–300 ms; video apps on the phone delay the picture by that much, while playback capture takes the sound before it). The screen app maps every played audio frame back to its phone timestamp (`AudioTrack.getTimestamp`), compares it with each decoded frame and corrects about once a second: it delays the sound (silence + deeper jitter buffer), skips queued sound, or holds video frames briefly (up to 120 ms, self-limiting if the decoder runs short).
+- **"Synchronizácia zvuku"** on the car screen (button "Synchro" in the control bar, or Nastavenia): manual offset −500…+500 ms in 20 ms steps, saved; + = sound later.
+- **Quality "Najvyššia"** on the phone (30 Mbps start, up to 40 Mbps).
+
+### Changed
+
+- Higher bitrates: Automaticky starts at 10/14/18 Mbps (720p/1080p/larger), floor 4 Mbps (was 2), ceiling 24 Mbps (was 20); Vysoká 14–24 Mbps start, up to 30. The bitrate recovers faster (+1 Mbps after 3 healthy seconds instead of +0.5 after 5).
+- Key-frame interval 5 s (was 3 s).
+
+### Fixed
+
+- **Picture quality sinking over time.** A key frame takes much longer to send than a delta frame; it was judged by the delta-frame limits (100 ms, 2 queued frames), so every key frame counted as congestion (−25 % bitrate every 3 s, while a raise needed 5 calm seconds) and the frames behind it were dropped, which requested yet another key frame. Key frames now get their own limits (400 ms, 8 queued frames) and are left out of the congestion signal.
+
 ## [0.1.2] - 2026-12-09 (Slovak fork)
 
 Slovak fork of [Ahmadjarad47/bydShare](https://github.com/Ahmadjarad47/bydShare).

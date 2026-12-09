@@ -8,8 +8,9 @@ public class BitrateControllerTests
     private static readonly LinkSample Congested = new(4, 0, 10);
 
     [Theory]
-    [InlineData(QualityPreset.Auto, 12_000_000)]
-    [InlineData(QualityPreset.High, 18_000_000)]
+    [InlineData(QualityPreset.Auto, 14_000_000)]
+    [InlineData(QualityPreset.High, 20_000_000)]
+    [InlineData(QualityPreset.Highest, 30_000_000)]
     [InlineData(QualityPreset.Balanced, 10_000_000)]
     [InlineData(QualityPreset.Saver, 4_000_000)]
     public void Presets_HaveExpectedStart(QualityPreset preset, int expected) =>
@@ -19,8 +20,8 @@ public class BitrateControllerTests
     public void Congestion_CutsByQuarterImmediately()
     {
         var c = new BitrateController(QualityPreset.Auto);
-        Assert.Equal(9_000_000, c.Update(Congested));
-        Assert.Equal(9_000_000, c.CurrentBps);
+        Assert.Equal(10_500_000, c.Update(Congested));
+        Assert.Equal(10_500_000, c.CurrentBps);
     }
 
     [Theory]
@@ -36,10 +37,26 @@ public class BitrateControllerTests
     [Fact]
     public void NeverDropsBelowFloor()
     {
-        var c = new BitrateController(QualityPreset.Auto);
+        var c = new BitrateController(QualityPreset.Saver);
         for (int i = 0; i < 40; i++) c.Update(Congested);
         Assert.Equal(BitrateController.AbsoluteMinBps, c.CurrentBps);
         Assert.Null(c.Update(Congested));
+    }
+
+    [Fact]
+    public void AutoFloorKeepsPictureSharp()
+    {
+        var c = new BitrateController(QualityPreset.Auto);
+        for (int i = 0; i < 40; i++) c.Update(Congested);
+        Assert.Equal(4_000_000, c.CurrentBps);
+    }
+
+    [Fact]
+    public void AutoCeilingIs24Mbps()
+    {
+        var c = new BitrateController(QualityPreset.Auto);
+        for (int i = 0; i < 200; i++) c.Update(Healthy);
+        Assert.Equal(24_000_000, c.CurrentBps);
     }
 
     [Fact]
@@ -54,15 +71,15 @@ public class BitrateControllerTests
     public void RaisesOnlyAfterRunOfHealthySamples_ByAdditiveStep()
     {
         var c = new BitrateController(QualityPreset.Auto);
-        for (int i = 0; i < 4; i++) Assert.Null(c.Update(Healthy));
-        Assert.Equal(12_500_000, c.Update(Healthy));
+        for (int i = 0; i < 2; i++) Assert.Null(c.Update(Healthy));
+        Assert.Equal(15_000_000, c.Update(Healthy));
     }
 
     [Fact]
     public void CongestionResetsHealthyRun()
     {
         var c = new BitrateController(QualityPreset.Auto);
-        for (int i = 0; i < 4; i++) c.Update(Healthy);
+        for (int i = 0; i < 2; i++) c.Update(Healthy);
         c.Update(Congested);
         Assert.Null(c.Update(Healthy));
     }
@@ -156,7 +173,7 @@ public class BitrateCeilingTests
     [Fact]
     public void Ceiling_AboveAbsoluteMax_DoesNotRaiseLimits()
     {
-        var c = new BitrateController(QualityPreset.Auto, ceilingBps: 50_000_000);
+        var c = new BitrateController(QualityPreset.Highest, ceilingBps: 50_000_000);
         for (int i = 0; i < 200; i++) c.Update(new LinkSample(0, 0, 1));
         Assert.Equal(BitrateController.AbsoluteMaxBps, c.CurrentBps);
     }

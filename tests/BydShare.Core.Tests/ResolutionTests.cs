@@ -107,11 +107,13 @@ public class ResolutionPolicyTests
 public class BitrateByResolutionTests
 {
     [Theory]
-    [InlineData(QualityPreset.Auto, 576 * 1280, 8_000_000)]     // 720p-class
-    [InlineData(QualityPreset.Auto, 1920 * 864, 12_000_000)]    // 1080p-class
-    [InlineData(QualityPreset.Auto, 1072 * 2400, 16_000_000)]   // native phone
-    [InlineData(QualityPreset.High, 576 * 1280, 12_000_000)]
-    [InlineData(QualityPreset.High, 1072 * 2400, 20_000_000)]
+    [InlineData(QualityPreset.Auto, 576 * 1280, 10_000_000)]    // 720p-class
+    [InlineData(QualityPreset.Auto, 1920 * 864, 14_000_000)]    // 1080p-class
+    [InlineData(QualityPreset.Auto, 1072 * 2400, 18_000_000)]   // native phone
+    [InlineData(QualityPreset.High, 576 * 1280, 14_000_000)]
+    [InlineData(QualityPreset.High, 1072 * 2400, 24_000_000)]
+    [InlineData(QualityPreset.Highest, 1920 * 864, 30_000_000)]
+    [InlineData(QualityPreset.Highest, 1072 * 2400, 36_000_000)]
     [InlineData(QualityPreset.Balanced, 576 * 1280, 6_000_000)]
     [InlineData(QualityPreset.Balanced, 1920 * 1080, 10_000_000)]
     [InlineData(QualityPreset.Saver, 576 * 1280, 3_000_000)]
@@ -121,7 +123,7 @@ public class BitrateByResolutionTests
 
     [Fact]
     public void UnknownSize_KeepsThePreviousDefaults() =>
-        Assert.Equal(12_000_000, new BitrateController(QualityPreset.Auto).CurrentBps);
+        Assert.Equal(14_000_000, new BitrateController(QualityPreset.Auto).CurrentBps);
 
     [Fact]
     public void WebCeiling_StillCapsHighResolutions() =>

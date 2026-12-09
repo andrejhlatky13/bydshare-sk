@@ -45,6 +45,8 @@ public partial class MainPage : ContentPage
         HostEntry.Text = ReceiverSettings.LastEndpoint?.ToString()
                          ?? GatewayResolver.Resolve(AppContext) ?? "";
         AudioSwitch.IsToggled = ReceiverSettings.AudioEnabled;
+        SyncSlider.Value = ReceiverSettings.AvOffsetMs;
+        SyncValueLabel.Text = AvSyncOffset.Label(ReceiverSettings.AvOffsetMs);
         DisplayModePicker.ItemsSource = DisplayModes.Select(m => m.Label).ToList();
         DisplayModePicker.SelectedIndex = Array.FindIndex(DisplayModes, m => m.Mode == _mode);
         _loadingSettings = false;
@@ -122,6 +124,44 @@ public partial class MainPage : ContentPage
 
     private void OnSettingsCloseTapped(object? sender, TappedEventArgs e) => SettingsScrim.IsVisible = false;
 
+    // ---- lip sync ("Synchronizácia zvuku") ----
+
+    private void OnSyncClicked(object? sender, EventArgs e)
+    {
+        SettingsScrim.IsVisible = false;
+        ControlBar.IsVisible = false;
+        SyncPanel.IsVisible = true;
+    }
+
+    private void OnSyncDoneClicked(object? sender, EventArgs e) => SyncPanel.IsVisible = false;
+
+    private void OnSyncMinusClicked(object? sender, EventArgs e) => SetSyncOffset(ReceiverSettings.AvOffsetMs - AvSyncOffset.StepMs);
+
+    private void OnSyncPlusClicked(object? sender, EventArgs e) => SetSyncOffset(ReceiverSettings.AvOffsetMs + AvSyncOffset.StepMs);
+
+    private void OnSyncResetClicked(object? sender, EventArgs e) => SetSyncOffset(0);
+
+    private void OnSyncSliderChanged(object? sender, ValueChangedEventArgs e)
+    {
+        if (_loadingSettings) return;
+        int snapped = AvSyncOffset.Snap(e.NewValue);
+        if (snapped != ReceiverSettings.AvOffsetMs) SetSyncOffset(snapped, fromSlider: true);
+    }
+
+    private void SetSyncOffset(int ms, bool fromSlider = false)
+    {
+        ms = AvSyncOffset.Clamp(ms);
+        ReceiverSettings.AvOffsetMs = ms;
+        SyncValueLabel.Text = AvSyncOffset.Label(ms);
+        if (!fromSlider)
+        {
+            _loadingSettings = true;
+            SyncSlider.Value = ms;
+            _loadingSettings = false;
+        }
+        _client.OnSyncOffsetChanged();
+    }
+
     private void OnAudioToggled(object? sender, ToggledEventArgs e)
     {
         if (!_loadingSettings) ReceiverSettings.AudioEnabled = e.Value;
@@ -162,6 +202,7 @@ public partial class MainPage : ContentPage
         EdgeStrip.IsVisible = streaming;
         if (streaming) SettingsScrim.IsVisible = false;
         if (!streaming) ControlBar.IsVisible = false;
+        if (!streaming && !SettingsScrim.IsVisible) SyncPanel.IsVisible = false;
         if (streaming) StopPulse(); else StartPulse();
     }
 
@@ -186,7 +227,8 @@ public partial class MainPage : ContentPage
     private void ShowStats(MirrorStats s)
     {
         DebugLabel.Text = $"{s.Width}x{s.Height} {s.Codec} | {s.Fps:0} fps | {s.BitrateKbps / 1000.0:0.0} Mbps | " +
-                          $"RTT {(s.RttMs >= 0 ? s.RttMs + " ms" : "-")} | decode {s.DecodeMs:0.0} ms | drops {s.DroppedFrames} | audio {s.AudioBufferMs} ms";
+                          $"RTT {(s.RttMs >= 0 ? s.RttMs + " ms" : "-")} | decode {s.DecodeMs:0.0} ms | drops {s.DroppedFrames} | audio {s.AudioBufferMs} ms | " +
+                          $"A/V {s.AvErrorMs:+0;-0;0} ms (zvuk +{s.AudioDelayMs}, obraz +{s.VideoHoldMs}) | sync {ReceiverSettings.AvOffsetMs:+0;-0;0} ms";
     }
 
     private void OnDebugTapped(object? sender, TappedEventArgs e) => DebugLabel.IsVisible = !DebugLabel.IsVisible;

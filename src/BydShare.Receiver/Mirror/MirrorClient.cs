@@ -11,7 +11,8 @@ namespace BydShare.Receiver.Mirror;
 public enum ConnectionState { Idle, Connecting, Streaming, Reconnecting, Busy }
 
 public readonly record struct MirrorStats(
-    int RttMs, double Fps, int BitrateKbps, long DroppedFrames, int Width, int Height, string Codec, int AudioBufferMs, double DecodeMs);
+    int RttMs, double Fps, int BitrateKbps, long DroppedFrames, int Width, int Height, string Codec, int AudioBufferMs, double DecodeMs,
+    int AvErrorMs = 0, int AudioDelayMs = 0, int VideoHoldMs = 0);
 
 /// <summary>
 /// Connects to the phone, receives video/audio and renders them; sends touch and key input. Reconnects forever
@@ -38,6 +39,11 @@ public sealed class MirrorClient : IDisposable
     private PacketWriter? _writer;
     private InputSender? _input;
     private AudioPlayer? _audio;
+    private volatile AudioPlayer? _audioClock; // read by the decoder thread without taking _gate
+    private readonly AvSyncController _sync = new();
+
+    /// <summary>A frame released now appears on the panel roughly one composition later.</summary>
+    private const long DisplayLatencyNs = 20_000_000;
     private readonly KeyFrameGate _keyGate = new();
     private readonly StalenessTracker _silence = new(SilenceLimit);
     private int _rttMs = -1;
@@ -184,6 +190,7 @@ public sealed class MirrorClient : IDisposable
         var watchdogTask = Task.Run(() => WatchSilenceAsync(sessionCts), CancellationToken.None);
         _input = new InputSender(writer, sessionCts.Token);
         _stats = new StatsCalculator();
+        lock (_sync) _sync.Reset();
         Interlocked.Exchange(ref _bytesReceived, 0);
         Interlocked.Exchange(ref _droppedFrames, 0);
         bool streamed = false;
@@ -218,6 +225,7 @@ public sealed class MirrorClient : IDisposable
                 DisposeDecoder();
                 _config = null;
                 _csd = null;
+                _audioClock = null;
                 _audio?.Dispose();
                 _audio = null;
             }
@@ -263,13 +271,21 @@ public sealed class MirrorClient : IDisposable
         if (!ReceiverSettings.AudioEnabled) return;
         lock (_gate)
         {
-            try { _audio ??= new AudioPlayer(); }
+            try
+            {
+                if (_audio == null)
+                {
+                    _audio = new AudioPlayer();
+                    _audioClock = _audio;
+                    lock (_sync) _sync.Reset();
+                }
+            }
             catch (Exception ex)
             {
                 BydLog.E("AudioTrack creation failed", ex);
                 return;
             }
-            _audio.Push(packet.Payload);
+            _audio.Push(packet.Payload, packet.PtsUs);
         }
     }
 
@@ -313,6 +329,7 @@ public sealed class MirrorClient : IDisposable
             else if (!_decoder.Feed(packet.Buffer, packet.Length, packet.PtsUs, false, packet.IsKeyFrame))
             {
                 dropped = true;
+                lock (_sync) _sync.OnDecoderStarved(); // held frames may have filled the decoder: hold less
                 askForKeyFrame = _keyGate.MarkLost(); // once per loss
             }
         }
@@ -338,7 +355,7 @@ public sealed class MirrorClient : IDisposable
         if (config == null) return false;
         try
         {
-            var decoder = new VideoDecoder(config.CodecMime, config.Width, config.Height, surface);
+            var decoder = new VideoDecoder(config.CodecMime, config.Width, config.Height, surface, ScheduleFrame);
             if (_csd != null) decoder.Feed(_csd, _csd.Length, 0, isCodecConfig: true, isKeyFrame: false);
             _decoder = decoder;
             _keyGate.Reset();
@@ -349,6 +366,38 @@ public sealed class MirrorClient : IDisposable
             BydLog.E("Decoder creation failed", ex);
             return false;
         }
+    }
+
+    /// <summary>
+    /// Lip sync (decoder output thread): compares the phone timestamp of the sound that will be heard when this frame
+    /// appears with the frame's own timestamp, lets <see cref="AvSyncController"/> decide, applies a sound shift and
+    /// returns when the frame should be shown (0 = now).
+    /// </summary>
+    private long ScheduleFrame(long ptsUs)
+    {
+        var audio = _audioClock;
+        long now = Java.Lang.JavaSystem.NanoTime();
+        long nowMs = now / 1_000_000;
+        AvCorrection? correction;
+        int hold;
+        lock (_sync)
+        {
+            long showAt = now + _sync.VideoHoldMs * 1_000_000L + DisplayLatencyNs;
+            long? heard = audio?.HeardPtsUs(showAt);
+            correction = heard is { } h
+                ? _sync.Observe((h - ptsUs) / 1000.0, ReceiverSettings.AvOffsetMs, nowMs, audio!.SkippableMs)
+                : _sync.NoAudio(nowMs);
+            hold = _sync.VideoHoldMs;
+        }
+        if (correction is { AudioShiftMs: not 0 } c) audio?.Shift(c.AudioShiftMs);
+        if (correction is { } any) BydLog.D($"A/V sync: shift {any.AudioShiftMs} ms, video hold {any.VideoHoldMs} ms");
+        return hold > 0 ? now + hold * 1_000_000L : 0;
+    }
+
+    /// <summary>The user moved the "Synchronizácia zvuku" slider.</summary>
+    public void OnSyncOffsetChanged()
+    {
+        lock (_sync) _sync.OffsetChanged();
     }
 
     /// <summary>Must hold <see cref="_gate"/> (or be single-threaded).</summary>
@@ -399,6 +448,9 @@ public sealed class MirrorClient : IDisposable
                 config = _config;
                 audioMs = _audio?.BufferedMs ?? 0;
             }
+            double syncError;
+            int syncHold;
+            lock (_sync) { syncError = _sync.LastErrorMs; syncHold = _sync.VideoHoldMs; }
             bool waitingForKey;
             lock (_gate) waitingForKey = _decoder != null && _keyGate.WaitingForKeyFrame;
             if (waitingForKey) RequestKeyFrame(); // the first request may have been lost
@@ -407,7 +459,8 @@ public sealed class MirrorClient : IDisposable
 
             StatsUpdated?.Invoke(new MirrorStats(
                 s.RttMs, s.Fps, s.BitrateKbps, s.DroppedFrames, config?.Width ?? 0, config?.Height ?? 0,
-                config?.CodecMime == Codecs.Hevc ? "HEVC" : "H.264", audioMs, decodeMs));
+                config?.CodecMime == Codecs.Hevc ? "HEVC" : "H.264", audioMs, decodeMs,
+                AvErrorMs: (int)Math.Round(syncError), AudioDelayMs: _audioClock?.ExtraDelayMs ?? 0, VideoHoldMs: syncHold));
         }
     }
 
@@ -433,6 +486,7 @@ public sealed class MirrorClient : IDisposable
         lock (_gate)
         {
             DisposeDecoder();
+            _audioClock = null;
             _audio?.Dispose();
             _audio = null;
         }

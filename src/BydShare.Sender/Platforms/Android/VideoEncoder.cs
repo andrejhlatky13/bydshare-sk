@@ -8,7 +8,7 @@ using BydShare.Protocol;
 namespace BydShare.Sender.Cast;
 
 internal sealed record EncoderOptions(
-    string Mime, int Width, int Height, int Bitrate = 12_000_000, int FrameRate = 60, int IFrameIntervalSec = 3);
+    string Mime, int Width, int Height, int Bitrate = 12_000_000, int FrameRate = 60, int IFrameIntervalSec = 5);
 
 /// <summary>
 /// Hardware MediaCodec encoder fed through an input Surface. <see cref="Start"/> configures and starts the codec

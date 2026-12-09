@@ -8,6 +8,8 @@ public static class ReceiverSettings
     private const string AudioKey = "audio";
     private const string DisplayModeKey = "display_mode";
     private const string ResolutionKey = "resolution";
+    private const string AvOffsetKey = "av_offset_ms";
+    private static int? _avOffset; // read per video frame: cached instead of hitting Preferences each time
 
     public static Endpoint? LastEndpoint
     {
@@ -26,6 +28,18 @@ public static class ReceiverSettings
     {
         get => ResolutionPolicy.FromStored(Preferences.Default.Get(ResolutionKey, (int)ResolutionMode.Auto));
         set => Preferences.Default.Set(ResolutionKey, (int)value);
+    }
+
+    /// <summary>Manual lip-sync offset ("Synchronizácia zvuku"), -500..+500 ms; positive = sound later.</summary>
+    public static int AvOffsetMs
+    {
+        get => _avOffset ??= AvSyncOffset.Clamp(Preferences.Default.Get(AvOffsetKey, 0));
+        set
+        {
+            int v = AvSyncOffset.Clamp(value);
+            _avOffset = v;
+            Preferences.Default.Set(AvOffsetKey, v);
+        }
     }
 
     public static DisplayMode DisplayMode

@@ -11,7 +11,7 @@ public partial class MainPage : ContentPage
 {
     private static readonly (string Label, QualityPreset Value)[] Qualities =
     [
-        ("Automaticky", QualityPreset.Auto), ("Vysoká", QualityPreset.High),
+        ("Automaticky", QualityPreset.Auto), ("Najvyššia", QualityPreset.Highest), ("Vysoká", QualityPreset.High),
         ("Vyvážená", QualityPreset.Balanced), ("Úsporná", QualityPreset.Saver),
     ];
 

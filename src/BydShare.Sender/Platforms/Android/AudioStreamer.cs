@@ -13,10 +13,15 @@ namespace BydShare.Sender.Cast;
 /// Captures the phone's playback audio (media / game / unknown usages) as 48 kHz stereo PCM16 in 10 ms chunks
 /// and streams them as Audio packets. The send queue is bounded: when the network is behind, the oldest
 /// chunks are dropped so audio latency stays bounded.
+///
+/// Timestamps: each chunk's PTS is the CLOCK_MONOTONIC time (µs) its first sample was captured, taken from
+/// AudioRecord.getTimestamp (the same clock the video encoder stamps frames with, as scrcpy does), plus the phone's
+/// own output latency (see <see cref="OutputLatencyProbe"/>). The car uses it to line the sound up with the picture.
 /// </summary>
 internal sealed class AudioStreamer : IDisposable
 {
     private const int QueueCapacity = 20; // 200 ms
+    private static readonly TimeSpan LatencyRefresh = TimeSpan.FromSeconds(5); // e.g. Bluetooth connected mid-session
 
     private readonly AudioRecord _record;
     private readonly PacketWriter _writer;
@@ -82,7 +87,10 @@ internal sealed class AudioStreamer : IDisposable
 
     private void CaptureLoop()
     {
-        var clock = Stopwatch.StartNew();
+        var timestamp = new AudioTimestamp();
+        long framesRead = 0;
+        long outputLatencyUs = 0;
+        long nextLatencyCheck = 0;
         try
         {
             while (!_stopping)
@@ -95,7 +103,20 @@ internal sealed class AudioStreamer : IDisposable
                     if (_stopping) break;
                     continue;
                 }
-                long ptsUs = clock.ElapsedTicks * 1_000_000L / Stopwatch.Frequency;
+                int frames = read / ProtocolConstants.AudioFrameBytes;
+                long ptsUs = CapturePtsUs(timestamp, framesRead, frames);
+                framesRead += frames;
+
+                if (Environment.TickCount64 >= nextLatencyCheck)
+                {
+                    nextLatencyCheck = Environment.TickCount64 + (long)LatencyRefresh.TotalMilliseconds;
+                    if (OutputLatencyProbe.MeasureMs() is { } ms && ms * 1000L != outputLatencyUs)
+                    {
+                        outputLatencyUs = ms * 1000L;
+                        BydLog.D($"Phone output latency {ms} ms (added to audio timestamps)");
+                    }
+                }
+                ptsUs += outputLatencyUs;
                 if (!_queue.Writer.TryWrite(new AudioChunk(buffer, read, ptsUs)))
                     ArrayPool<byte>.Shared.Return(buffer);
             }
@@ -104,6 +125,24 @@ internal sealed class AudioStreamer : IDisposable
         {
             if (!_stopping) BydLog.E("Audio capture loop failed", ex);
         }
+    }
+
+    /// <summary>Capture time of the chunk's first frame on CLOCK_MONOTONIC (µs).</summary>
+    private long CapturePtsUs(AudioTimestamp timestamp, long framesRead, int frames)
+    {
+        const long rate = ProtocolConstants.AudioSampleRate;
+        try
+        {
+            if (OperatingSystem.IsAndroidVersionAtLeast(24) &&
+                (int)_record.GetTimestamp(timestamp, AudioTimebase.Monotonic) == 0 /* SUCCESS */ &&
+                timestamp.NanoTime > 0)
+            {
+                return timestamp.NanoTime / 1000 + (framesRead - timestamp.FramePosition) * 1_000_000L / rate;
+            }
+        }
+        catch (Exception) { /* fall back below */ }
+        // The chunk just finished arriving: its first frame was captured one chunk ago.
+        return Java.Lang.JavaSystem.NanoTime() / 1000 - frames * 1_000_000L / rate;
     }
 
     private int ReadFully(byte[] buffer)
