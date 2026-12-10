@@ -65,6 +65,7 @@ internal sealed class ClientSession
         VideoPipeline? pipeline = null;
         AudioStreamer? audio = null;
         Action? onScreenChanged = null;
+        Action? muteChanged = null;
         try
         {
             var (width, height) = EncodeSizeFor(phone, hello, info, mime);
@@ -77,7 +78,12 @@ internal sealed class ClientSession
             if (hello.WantsAudio && AppSettings.AudioEnabled)
                 audio = AudioStreamer.TryStart(projection.Projection, writer, sessionCts.Token);
 
-            if (audio != null) LocalAudioMuter.Instance.SetStreaming(true);
+            if (audio != null)
+            {
+                muteChanged = () => PublishStreaming(pipeline, true);
+                LocalAudioMuter.Instance.Changed += muteChanged;
+                LocalAudioMuter.Instance.SetStreaming(true);
+            }
             PublishStreaming(pipeline, audio != null);
 
             var activePipeline = pipeline;
@@ -99,6 +105,7 @@ internal sealed class ClientSession
             if (onScreenChanged != null) _screenWatcher.Changed -= onScreenChanged;
             sessionCts.Cancel();
             await reconfigureLock.WaitAsync().ConfigureAwait(false); // let an in-flight reconfigure finish
+            if (muteChanged != null) LocalAudioMuter.Instance.Changed -= muteChanged;
             if (audio != null) LocalAudioMuter.Instance.SetStreaming(false);
             audio?.Dispose();
             BydLog.D($"Session ended (dropped frames: {pipeline?.Sender.DroppedFrames ?? 0})");
@@ -146,7 +153,15 @@ internal sealed class ClientSession
 
     private static void PublishStreaming(VideoPipeline p, bool audio) =>
         CastStatus.Set(CastState.Streaming,
-            $"Zrkadlí sa {p.Width}x{p.Height} ({(p.Mime == Codecs.Hevc ? "HEVC" : "H.264")}){(audio ? " + zvuk" : "")}");
+            $"Zrkadlí sa {p.Width}x{p.Height} ({(p.Mime == Codecs.Hevc ? "HEVC" : "H.264")}){AudioNote(audio)}");
+
+    /// <summary>Tells the user whether the phone itself is silent (otherwise the voice is heard twice).</summary>
+    private static string AudioNote(bool audio)
+    {
+        if (!audio) return "";
+        if (!AppSettings.MuteLocalAudio) return " + zvuk (mobil hrá, stlmenie vypnuté)";
+        return LocalAudioMuter.Instance.IsMuted ? " + zvuk (mobil je stlmený)" : " + zvuk (mobil zatiaľ nestlmený)";
+    }
 
     private async Task SendAppListAsync(PacketWriter writer, CancellationToken ct)
     {

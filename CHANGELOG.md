@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/) (0.x: the protocol and settings may change).
 
+## [0.1.4] - 2026-12-10 (Slovak fork)
+
+Phone app 0.1.4 (versionCode 5), screen app 0.1.4 (versionCode 4). Protocol unchanged.
+
+### Fixed
+
+- **Echo / doubled voice while streaming.** The phone's mute of its own media sound is now verified on every poll (4 times a second): if the vendor ignores the stream mute for the active route (Bluetooth / Samsung), the music volume index is set to 0 instead and restored afterwards. The phone's status line now says whether the phone is really silent ("mobil je stlmený" / "mobil zatiaľ nestlmený"). The mute is applied when audio starts flowing to the car, so reconnecting the car app re-applies it.
+- The output-latency probe (0.1.3) created a short-lived AudioTrack every 5 s; it now runs at the start and then once a minute.
+- The version label in both apps showed a hard-coded old number; it now shows the installed version.
+
+### Added
+
+- Car app: switch **"Automatické zosúladenie zvuku s obrazom"** in the Synchro panel. Off = plain playback without any deliberate sound delay (as in 0.1.2), useful to tell a lip-sync delay from a phone that still plays its own sound.
+
 ## [0.1.3] - 2026-12-09 (Slovak fork)
 
 Phone app 0.1.3 (versionCode 4), screen app 0.1.2 (versionCode 3). No protocol change: older apps keep working together (lip sync needs both new apps).

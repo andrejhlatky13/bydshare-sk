@@ -133,7 +133,7 @@
             <Label Text="1) Zapni hotspot v mobile a pripoj k nemu auto.  2) V aute otvor BYD Share Screen (pripojí sa sám).  3) V mobile ťukni na upozornenie „Auto je pripojené – ťukni pre spustenie zrkadlenia“ a povoľ snímanie obrazovky."
                    Style="{StaticResource Muted}" />
 
-            <Label Text="Vývoj: Ahmad Jarad · Verzia 0.1.2&#10;github.com/Ahmadjarad47/bydShare"
+            <Label x:Name="VersionLabel" Text="Vývoj: Ahmad Jarad&#10;github.com/Ahmadjarad47/bydShare"
                    HorizontalTextAlignment="Center" Margin="0,8,0,4" Style="{StaticResource Muted}" />
         </VerticalStackLayout>
     </ScrollView>

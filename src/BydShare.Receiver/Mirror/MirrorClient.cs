@@ -376,6 +376,13 @@ public sealed class MirrorClient : IDisposable
     private long ScheduleFrame(long ptsUs)
     {
         var audio = _audioClock;
+        if (!ReceiverSettings.AutoSync)
+        {
+            bool wasActive;
+            lock (_sync) { wasActive = _sync.VideoHoldMs != 0; _sync.Reset(); }
+            if (audio != null && (audio.ExtraDelayMs != 0 || wasActive)) audio.ResetDelay();
+            return 0;
+        }
         long now = Java.Lang.JavaSystem.NanoTime();
         long nowMs = now / 1_000_000;
         AvCorrection? correction;
@@ -392,6 +399,13 @@ public sealed class MirrorClient : IDisposable
         if (correction is { AudioShiftMs: not 0 } c) audio?.Shift(c.AudioShiftMs);
         if (correction is { } any) BydLog.D($"A/V sync: shift {any.AudioShiftMs} ms, video hold {any.VideoHoldMs} ms");
         return hold > 0 ? now + hold * 1_000_000L : 0;
+    }
+
+    /// <summary>The user switched automatic lip sync on or off.</summary>
+    public void OnAutoSyncChanged()
+    {
+        lock (_sync) _sync.Reset();
+        if (!ReceiverSettings.AutoSync) _audioClock?.ResetDelay();
     }
 
     /// <summary>The user moved the "Synchronizácia zvuku" slider.</summary>

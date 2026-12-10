@@ -33,6 +33,7 @@ public partial class MainPage : ContentPage
     {
         InitializeComponent();
         _cast = cast;
+        VersionLabel.Text = $"Vývoj: Ahmad Jarad · Verzia {AppInfo.Current.VersionString}\ngithub.com/Ahmadjarad47/bydShare";
 
         QualityPicker.ItemsSource = Qualities.Select(q => q.Label).ToList();
         AutoStopPicker.ItemsSource = AutoStops.Select(a => a.Label).ToList();

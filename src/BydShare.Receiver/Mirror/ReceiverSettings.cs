@@ -9,6 +9,8 @@ public static class ReceiverSettings
     private const string DisplayModeKey = "display_mode";
     private const string ResolutionKey = "resolution";
     private const string AvOffsetKey = "av_offset_ms";
+    private const string AutoSyncKey = "av_auto_sync";
+    private static bool? _autoSync;
     private static int? _avOffset; // read per video frame: cached instead of hitting Preferences each time
 
     public static Endpoint? LastEndpoint
@@ -28,6 +30,17 @@ public static class ReceiverSettings
     {
         get => ResolutionPolicy.FromStored(Preferences.Default.Get(ResolutionKey, (int)ResolutionMode.Auto));
         set => Preferences.Default.Set(ResolutionKey, (int)value);
+    }
+
+    /// <summary>Automatic lip sync (the car moves sound against picture). Off = plain playback as in 0.1.2.</summary>
+    public static bool AutoSync
+    {
+        get => _autoSync ??= Preferences.Default.Get(AutoSyncKey, true);
+        set
+        {
+            _autoSync = value;
+            Preferences.Default.Set(AutoSyncKey, value);
+        }
     }
 
     /// <summary>Manual lip-sync offset ("Synchronizácia zvuku"), -500..+500 ms; positive = sound later.</summary>

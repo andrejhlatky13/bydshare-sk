@@ -64,7 +64,7 @@
                     <Button Text="Nastavenia" FontSize="20" Style="{StaticResource SoftButton}" WidthRequest="200" HorizontalOptions="Center"
                             Clicked="OnAdvancedClicked" />
 
-                    <Label Text="Vývoj: Ahmad Jarad · Verzia 0.1.1" HorizontalTextAlignment="Center" FontSize="12"
+                    <Label x:Name="VersionLabel" Text="Vývoj: Ahmad Jarad" HorizontalTextAlignment="Center" FontSize="12"
                            TextColor="{DynamicResource OnHero}" Opacity="0.6" />
                 </VerticalStackLayout>
             </ScrollView>
@@ -119,6 +119,10 @@
                 HorizontalOptions="Center" VerticalOptions="Start" BackgroundColor="#EB054239" FlowDirection="LeftToRight">
             <VerticalStackLayout Spacing="12">
                 <Label Text="Synchronizácia zvuku" FontSize="24" FontAttributes="Bold" TextColor="White" />
+                <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
+                    <Label Text="Automatické zosúladenie zvuku s obrazom" VerticalOptions="Center" FontSize="18" TextColor="White" />
+                    <Switch x:Name="AutoSyncSwitch" Grid.Column="1" OnColor="{DynamicResource HeroAccent}" Toggled="OnAutoSyncToggled" />
+                </Grid>
                 <Label x:Name="SyncValueLabel" FontSize="22" TextColor="White" />
                 <Slider x:Name="SyncSlider" Minimum="-500" Maximum="500" ValueChanged="OnSyncSliderChanged"
                         MinimumTrackColor="{DynamicResource HeroAccent}" ThumbColor="White" />

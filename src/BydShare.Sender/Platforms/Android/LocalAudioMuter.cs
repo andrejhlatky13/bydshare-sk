@@ -32,7 +32,15 @@ internal sealed class LocalAudioMuter
     private readonly object _lock = new();
     private bool _streaming;
     private bool _weMuted;
+    private bool _usedZeroIndex; // the vendor ignored the stream mute: volume index 0 was used instead
+    private bool _lastReported;
     private Timer? _timer;
+
+    /// <summary>True while the phone's media output is silenced (by us, or already muted by the user).</summary>
+    public bool IsMuted { get; private set; }
+
+    /// <summary>Raised (on any thread) when <see cref="IsMuted"/> changes, so the UI can show whether the phone is silent.</summary>
+    public event Action? Changed;
 
     private static AudioManager? Audio =>
         Android.App.Application.Context.GetSystemService(Context.AudioService) as AudioManager;
@@ -100,13 +108,13 @@ internal sealed class LocalAudioMuter
             if (wantMuted)
             {
                 if (!_weMuted) Mute(audio);
-                else if (!audio.IsStreamMute(Stream.Music))
-                    audio.AdjustStreamVolume(Stream.Music, Adjust.Mute, 0); // a volume key / car volume knob unmuted it
+                else if (!IsSilent(audio)) Silence(audio); // a volume key / car volume knob / the system unmuted it
             }
             else if (_weMuted)
             {
                 Unmute(audio);
             }
+            SetReported(wantMuted && IsSilent(audio));
 
             if (LocalMutePolicy.NeedsWatching(_streaming, setting)) EnsureTimer();
             else StopTimer();
@@ -117,6 +125,30 @@ internal sealed class LocalAudioMuter
         }
     }
 
+    private bool IsSilent(AudioManager audio) =>
+        audio.IsStreamMute(Stream.Music) || (_usedZeroIndex && audio.GetStreamVolume(Stream.Music) == 0);
+
+    private void SetReported(bool muted)
+    {
+        IsMuted = muted;
+        if (muted == _lastReported) return;
+        _lastReported = muted;
+        try { Changed?.Invoke(); } catch (Exception ex) { BydLog.W($"Mute status update failed: {ex.Message}"); }
+    }
+
+    /// <summary>
+    /// Stream mute first (keeps the volume index, nothing is sent to a Bluetooth device). Some vendor builds ignore it for
+    /// the active route; then the music volume index is set to 0, which they always honour (the saved index is restored later).
+    /// </summary>
+    private void Silence(AudioManager audio)
+    {
+        audio.AdjustStreamVolume(Stream.Music, Adjust.Mute, 0);
+        if (audio.IsStreamMute(Stream.Music)) { _usedZeroIndex = false; return; }
+        if (!_usedZeroIndex) BydLog.W("Stream mute did not take effect: using volume 0 instead");
+        _usedZeroIndex = true;
+        audio.SetStreamVolume(Stream.Music, 0, 0);
+    }
+
     private static bool InCall(AudioManager audio) => audio.Mode is Mode.InCall or Mode.InCommunication;
 
     private void Mute(AudioManager audio)
@@ -125,15 +157,17 @@ internal sealed class LocalAudioMuter
         int index = audio.GetStreamVolume(Stream.Music);
         Preferences.Default.Set(IndexKey, index);
         Preferences.Default.Set(ActiveKey, true);
-        audio.AdjustStreamVolume(Stream.Music, Adjust.Mute, 0);
+        _usedZeroIndex = false;
+        Silence(audio);
         _weMuted = true;
-        BydLog.D($"Phone media muted while streaming (saved index {index})");
+        BydLog.D($"Phone media muted while streaming (saved index {index}, volume-0 fallback: {_usedZeroIndex})");
     }
 
     private void Unmute(AudioManager audio)
     {
         Restore(audio, Preferences.Default.Get(IndexKey, 0));
         _weMuted = false;
+        _usedZeroIndex = false;
         Preferences.Default.Set(ActiveKey, false);
         BydLog.D("Phone media sound restored");
     }

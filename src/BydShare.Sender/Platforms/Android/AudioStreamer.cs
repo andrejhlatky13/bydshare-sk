@@ -21,7 +21,7 @@ namespace BydShare.Sender.Cast;
 internal sealed class AudioStreamer : IDisposable
 {
     private const int QueueCapacity = 20; // 200 ms
-    private static readonly TimeSpan LatencyRefresh = TimeSpan.FromSeconds(5); // e.g. Bluetooth connected mid-session
+    private static readonly TimeSpan LatencyRefresh = TimeSpan.FromSeconds(60); // e.g. Bluetooth connected mid-session (each probe creates a short-lived AudioTrack)
 
     private readonly AudioRecord _record;
     private readonly PacketWriter _writer;

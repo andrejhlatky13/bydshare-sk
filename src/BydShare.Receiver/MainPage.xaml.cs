@@ -45,6 +45,8 @@ public partial class MainPage : ContentPage
         HostEntry.Text = ReceiverSettings.LastEndpoint?.ToString()
                          ?? GatewayResolver.Resolve(AppContext) ?? "";
         AudioSwitch.IsToggled = ReceiverSettings.AudioEnabled;
+        AutoSyncSwitch.IsToggled = ReceiverSettings.AutoSync;
+        VersionLabel.Text = $"Vývoj: Ahmad Jarad · Verzia {AppInfo.Current.VersionString}";
         SyncSlider.Value = ReceiverSettings.AvOffsetMs;
         SyncValueLabel.Text = AvSyncOffset.Label(ReceiverSettings.AvOffsetMs);
         DisplayModePicker.ItemsSource = DisplayModes.Select(m => m.Label).ToList();
@@ -131,6 +133,13 @@ public partial class MainPage : ContentPage
         SettingsScrim.IsVisible = false;
         ControlBar.IsVisible = false;
         SyncPanel.IsVisible = true;
+    }
+
+    private void OnAutoSyncToggled(object? sender, ToggledEventArgs e)
+    {
+        if (_loadingSettings) return;
+        ReceiverSettings.AutoSync = e.Value;
+        _client.OnAutoSyncChanged();
     }
 
     private void OnSyncDoneClicked(object? sender, EventArgs e) => SyncPanel.IsVisible = false;

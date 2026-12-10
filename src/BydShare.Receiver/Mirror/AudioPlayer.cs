@@ -122,6 +122,15 @@ internal sealed class AudioPlayer : IDisposable
         _signal.Release();
     }
 
+    /// <summary>Takes back every deliberate delay (A/V sync switched off): the sound plays as soon as it arrives again.</summary>
+    public void ResetDelay()
+    {
+        if (Volatile.Read(ref _extraDelayMs) == 0) return;
+        Volatile.Write(ref _extraDelayMs, 0);
+        _buffer.SetTarget(BaseTargetMs, BaseMaxMs);
+        _buffer.DropMs(Math.Max(0, _buffer.BufferedMs - BaseTargetMs));
+    }
+
     /// <summary>
     /// Phone capture time (µs) of the sound that will be coming out of the speakers at <paramref name="atNanos"/>
     /// (System.nanoTime base), or null when there is no reliable audio clock (not started, starved, no sound).

@@ -22,8 +22,8 @@ Najnovšie APK sú v sekcii **[Releases](https://github.com/andrejhlatky13/bydsh
 
 | Súbor | Kam | Verzia |
 |---|---|---|
-| `BydShare-Phone.apk` | Android mobil | 0.1.3 |
-| `BydShare-Screen.apk` | Obrazovka auta (BYD DiLink) | 0.1.2 |
+| `BydShare-Phone.apk` | Android mobil | 0.1.4 |
+| `BydShare-Screen.apk` | Obrazovka auta (BYD DiLink) | 0.1.4 |
 
 ## Čo to robí
 
